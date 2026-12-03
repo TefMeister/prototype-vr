@@ -13,7 +13,7 @@ mkdir -p build/tests
 "$CC" -O2 -o build/tests/hp.exe test/headpose_selftest.c src/headpose_math.c
 "$CC" -O2 -o build/tests/hx.exe test/headpose_xr_selftest.c src/headpose_xr_math.c src/headpose_math.c
 "$CC" -O2 -DPLANT_NO_MIRROR=1 -o build/tests/hx_planted.exe test/headpose_xr_selftest.c src/headpose_xr_math.c src/headpose_math.c
-"$CC" -O2 -o build/tests/hook.exe test/headpose_hook_selftest.c src/headpose.c src/headpose_math.c src/headpose_markers.c $XR
+"$CC" -O2 -o build/tests/hook.exe test/headpose_hook_selftest.c src/headpose.c src/firstperson.c src/fp_anchor.c src/headpose_math.c src/headpose_markers.c $XR
 "$CC" -O2 -o build/tests/mk.exe test/headpose_markers_selftest.c src/headpose_markers.c src/headpose_math.c
 ./build/tests/hp.exe | tail -1
 ./build/tests/hx.exe

@@ -52,6 +52,7 @@
 #include <stddef.h>
 #include "camhunt.h"
 #include "headpose.h"
+#include "proto_bridge.h"
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
 
@@ -195,6 +196,7 @@ static HRESULT STDMETHODCALLTYPE W_CreateDevice(IDirect3D9 *This, UINT Adapter, 
         if (pp) camhunt_set_display(pp->BackBufferWidth, pp->BackBufferHeight);
         camhunt_install(*ppDevice, g_real_d3d9_mod);
         headpose_install();                       /* the engine DLL is loaded by now */
+        proto_bridge_install(*ppDevice, pp && pp->hDeviceWindow ? pp->hDeviceWindow : hFocusWindow);
     }
     else
         log_msg("  no device produced - the camera instrument cannot install");

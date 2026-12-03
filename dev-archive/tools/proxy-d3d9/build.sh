@@ -28,8 +28,10 @@ mkdir -p build
 # silently cannot work. Four projects have been found with this defect.
 "$CC" -shared -O2 -Wall -Wextra -Wno-missing-field-initializers \
     -o build/d3d9.dll \
-    src/proxy.c src/thunks.c src/camhunt.c src/wrap_d3d9.c src/headpose.c src/headpose_markers.c src/headpose_math.c src/headpose_xr.c src/headpose_xr_math.c src/d3d9.def \
-    -Ithird_party/openxr/include \
+    src/proxy.c src/thunks.c src/camhunt.c src/wrap_d3d9.c src/headpose.c src/headpose_markers.c src/headpose_math.c src/headpose_xr.c src/headpose_xr_math.c src/firstperson.c src/fp_anchor.c src/proto_bridge.c \
+    third_party/mcp-game-bridge/bridge.c third_party/mcp-game-bridge/bridge_d3d9.c \
+    third_party/mcp-game-bridge/ooff.c third_party/mcp-game-bridge/ooff_cmd.c src/d3d9.def \
+    -Ithird_party/openxr/include -Ithird_party/mcp-game-bridge \
     -Wl,--no-insert-timestamp \
     -luser32 -lkernel32 -ldxguid -luuid -lversion
 

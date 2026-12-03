@@ -24,11 +24,13 @@
 #include <windows.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 #include <math.h>
 #include "headpose.h"
 #include "headpose_math.h"
 #include "headpose_markers.h"
 #include "headpose_xr.h"
+#include "firstperson.h"
 #include "jitterlog.h"           /* declarations only; the recorder lives in headpose_xr.c */
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
@@ -66,6 +68,21 @@ static int         g_target;            /* 0 = every View, k = only the k-th Vie
 static void       *g_views[MAX_VIEWS];
 static int         g_view_count;
 static unsigned long g_writes, g_skipped;
+static float       g_last_cam[16];      /* the scene camera's camera->world, last frame (for the connector)  */
+static volatile int g_have_cam;
+
+int headpose_scene_camera(float out[16]) {
+    if (!g_have_cam) return 0;
+    memcpy(out, g_last_cam, sizeof g_last_cam);
+    return 1;
+}
+
+void headpose_describe(char *out, size_t room) {
+    const HeadPose *h = g_from_xr ? &g_xr_pose : g_active ? &g_pose : NULL;
+    if (!h) { _snprintf(out, room, "none (no key pressed, no headset)"); return; }
+    _snprintf(out, room, "%s yaw %.1f pitch %.1f offset %.2f %.2f %.2f m, %lu writes", g_from_xr ? "headset" : "keys/bridge",
+              h->yaw_rad * 57.29578, h->pitch_rad * 57.29578, h->x_m, h->y_m, h->z_m, g_writes);
+}
 
 static int view_number(void *view, void *cam) {
     for (int i = 0; i < g_view_count; i++)
@@ -87,9 +104,10 @@ static void log_pose(const char *why) {
 
 /* HeadPoseSource for headpose_markers.c: the pose the scene View is getting, if any. */
 static int current_pose(HeadPose *h) {
-    if (g_from_xr) { *h = g_xr_pose; return 1; }
-    if (!g_active) return 0;
-    *h = g_pose;
+    static const HeadPose none;
+    if (!g_from_xr && !g_active && !g_fp_on) return 0;
+    *h = g_from_xr ? g_xr_pose : g_active ? g_pose : none;
+    if (g_fp_on) firstperson_apply(h);
     return 1;
 }
 
@@ -141,11 +159,16 @@ static int is_scene_camera(void *cam) {
 static void __stdcall hook_set_camera(void *view, void *cam) {
     if ((uintptr_t)__builtin_return_address(0) == g_render_return && view && cam && is_scene_camera(cam)) {
         g_from_xr = headpose_xr_poll(&g_xr_pose);
+        memcpy(g_last_cam, (char *)cam + OFF_CAM_TO_WORLD, sizeof g_last_cam);
+        g_have_cam = 1;
         poll_keys();
         int number = view_number(view, cam);
-        if (g_active || g_from_xr) {
+        int fp = firstperson_on();
+        if (g_active || g_from_xr || fp) {
             static const HeadPose none;
-            const HeadPose *mine = g_from_xr ? &g_xr_pose : &g_pose;
+            HeadPose eye;
+            const HeadPose *mine = g_from_xr ? &g_xr_pose : g_active ? &g_pose : &none;
+            if (fp) { firstperson_update((const float *)((char *)cam + OFF_CAM_TO_WORLD)); eye = *mine; firstperson_apply(&eye); mine = &eye; }
             const HeadPose *h = g_target == 0 || g_target == number ? mine : &none;
             float slot[16];
             if (headpose_slot((const float *)((char *)cam + OFF_CAM_TO_WORLD), h, slot)) {

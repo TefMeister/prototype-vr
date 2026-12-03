@@ -3,6 +3,7 @@
 #define HEADPOSE_H
 
 #include <stdint.h>
+#include <stddef.h>
 #include "headpose_math.h"
 
 /* Hook pure3d's View/Camera setup. Call once the engine DLL is loaded (from CreateDevice). */
@@ -14,5 +15,10 @@ int headpose_install_at(void *target, uintptr_t render_return);
 
 /* Set the head pose from code (a headset feed, or the test) and start writing it. */
 void headpose_set_pose(const HeadPose *h);
+
+/* For the live connector (proto_bridge.c): the scene camera's camera->world as last seen (row-vector 4x4; 0 = none
+ * seen yet), and one line on the pose going into the View now. */
+int headpose_scene_camera(float out[16]);
+void headpose_describe(char *out, size_t room);
 
 #endif

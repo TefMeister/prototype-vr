@@ -1,0 +1,1 @@
+From TefMeister/mcp-game-bridge-cubed @ 5aeead4 (core/ and vendor/0ut-0f-f0cus/), copied 2026-12-03.

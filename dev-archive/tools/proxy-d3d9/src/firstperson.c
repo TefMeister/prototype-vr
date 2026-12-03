@@ -1,0 +1,97 @@
+/* firstperson.c - the first-person view (2026-12-03, Build PC, fullauto; Tefa's priority of the day: "please focus
+ * on getting first person view and movable hands in prototype").
+ *
+ * While prototype_firstperson.txt is beside the exe, the eye point is added to the head pose going into the scene
+ * View (headpose.c), so the eye sits at Alex's head and any head turn (keys or headset) turns about it.
+ *
+ * Where the eye point comes from (fp.anchor, changeable live through the connector):
+ *   1 ROOT (default): Alex's world position (fp_anchor.c, the reader's chain) + FP_EYE_HEIGHT_M up his own up axis.
+ *     Steady: it follows Alex, not his animated head, which is what a headset wearer wants.
+ *   2 EYES: the midpoint of his Eye_L and Eye_R joints, as animated (bobs with every step and blow).
+ *   0 FIXED: a point fixed in the chase camera's axes (forward 3.85 m, up 0.40 m, found live first; the chase camera
+ *     orbits Alex at a steady distance, so it lands near him, but measured live it sits about 0.5 m above his feet,
+ *     chest height, and it drifts whenever the chase distance changes).
+ * Anything that cannot be read falls back to FIXED for that frame. fp.forward / fp.up / fp.side then nudge the eye
+ * (camera axes, metres) on top of the anchor in modes 1 and 2. */
+#include <windows.h>
+#include "firstperson.h"
+#include "fp_anchor.h"
+
+/* ---- Settings ------------------------------------------------------------------------------------------------- */
+#define FP_SWITCH_FILE   "prototype_firstperson.txt"
+#define FP_FIXED_UP_M    0.40f      /* mode FIXED: above the chase camera's line, camera axes                */
+#define FP_FIXED_FWD_M   3.85f      /* mode FIXED: in front of it                                            */
+#define FP_EYE_HEIGHT_M  1.74f      /* mode ROOT: Alex's eyes above his root (Eye_L/R rest height in alex.p3d) */
+#define FP_POLL_MS       500u
+enum { FP_FIXED = 0, FP_ROOT = 1, FP_EYES = 2 };
+
+float g_fp_up, g_fp_forward, g_fp_side;          /* nudges, camera axes, metres */
+int g_fp_on, g_fp_anchor = FP_ROOT, g_fp_used = -1;
+static float g_off[3];                            /* this frame's eye point in the camera's axes */
+
+void log_msg(const char *fmt, ...);     /* proxy.c */
+
+static int switch_there(void) {
+    static char path[MAX_PATH];
+    if (!path[0]) {
+        DWORD n = GetModuleFileNameA(NULL, path, MAX_PATH);
+        while (n && path[n - 1] != '\\') n--;
+        lstrcpynA(path + n, FP_SWITCH_FILE, MAX_PATH - (int)n);
+    }
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+int firstperson_on(void) {
+    static DWORD last;
+    DWORD now = GetTickCount();
+    if (now - last >= FP_POLL_MS) {
+        last = now;
+        int on = switch_there();
+        if (on != g_fp_on) {
+            g_fp_on = on;
+            log_msg("FIRSTPERSON: %s (anchor %d: 0 fixed, 1 Alex + eye height, 2 his eye joints)",
+                    on ? "ON - prototype_firstperson.txt is there" : "off", g_fp_anchor);
+        }
+    }
+    return g_fp_on;
+}
+
+/* the world eye point for the chosen anchor; 1 = found */
+static int eye_world(float e[3]) {
+    void *go = fp_player_object();
+    if (!go) return 0;
+    if (g_fp_anchor == FP_EYES) {
+        static int jl = -2, jr = -2;
+        if (jl == -2) { jl = fp_joint_index(go, "Eye_L"); jr = fp_joint_index(go, "Eye_R"); }
+        float l[3], r[3];
+        if (jl < 0 || jr < 0 || !fp_joint_world(go, jl, l) || !fp_joint_world(go, jr, r)) return 0;
+        for (int c = 0; c < 3; c++) e[c] = 0.5f * (l[c] + r[c]);
+        return 1;
+    }
+    const float *T = fp_object_transform(go);
+    if (!T) return 0;
+    for (int c = 0; c < 3; c++) e[c] = T[12 + c] + FP_EYE_HEIGHT_M * T[4 + c];
+    return 1;
+}
+
+void firstperson_update(const float C[16]) {
+    float e[3];
+    int used = FP_FIXED;
+    g_off[0] = 0.0f; g_off[1] = FP_FIXED_UP_M; g_off[2] = FP_FIXED_FWD_M;
+    if (g_fp_anchor != FP_FIXED && eye_world(e)) {
+        float d[3] = { e[0] - C[12], e[1] - C[13], e[2] - C[14] };
+        for (int a = 0; a < 3; a++) g_off[a] = d[0] * C[4 * a] + d[1] * C[4 * a + 1] + d[2] * C[4 * a + 2];
+        used = g_fp_anchor;
+    }
+    if (used != g_fp_used) {
+        g_fp_used = used;
+        log_msg("FIRSTPERSON: eye from %s: %.2f %.2f %.2f m in the camera's axes", used == FP_FIXED ? "the fixed point" :
+                used == FP_ROOT ? "Alex + eye height" : "his eye joints", g_off[0], g_off[1], g_off[2]);
+    }
+}
+
+void firstperson_apply(HeadPose *h) {
+    h->x_m += g_off[0] + g_fp_side;
+    h->y_m += g_off[1] + g_fp_up;
+    h->z_m += g_off[2] + g_fp_forward;
+}

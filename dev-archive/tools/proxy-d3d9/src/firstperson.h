@@ -1,0 +1,13 @@
+/* firstperson.h - the first-person eye point (see firstperson.c). */
+#ifndef FIRSTPERSON_H
+#define FIRSTPERSON_H
+#include "headpose_math.h"
+
+extern float g_fp_up, g_fp_forward, g_fp_side;   /* nudges on top of the anchor, metres, camera axes (connector) */
+extern int g_fp_on, g_fp_anchor, g_fp_used;       /* switch; anchor 0 fixed / 1 Alex + eye height / 2 eye joints; used */
+
+int firstperson_on(void);                  /* is prototype_firstperson.txt there (polled every half second) */
+void firstperson_update(const float C[16]);  /* once a frame: the eye point in the axes of camera->world C */
+void firstperson_apply(HeadPose *h);       /* move the head pose to the eye point */
+
+#endif

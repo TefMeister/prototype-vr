@@ -52,6 +52,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
+#include "proto_bridge.h"
 
 #include "camhunt.h"
 
@@ -119,6 +120,15 @@ void log_msg(const char *fmt, ...) {
         fclose(f);
     }
     if (g_loglock_ready) LeaveCriticalSection(&g_loglock);
+    {   /* the bridge's `log` answers from a copy of every line */
+        char line[512];
+        va_list ap;
+        va_start(ap, fmt);
+        _vsnprintf(line, sizeof line - 1, fmt, ap);
+        va_end(ap);
+        line[sizeof line - 1] = 0;
+        proto_bridge_log(line);
+    }
 }
 
 /* ------------------------------------------------------- the real d3d9.dll */
