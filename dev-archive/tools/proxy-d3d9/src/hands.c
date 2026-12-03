@@ -1,0 +1,99 @@
+/* hands.c - the controllers -> Alex's wrist goals, once a frame from the scene-camera hook (2026-12-03, Build PC;
+ * Tefa: "movable hands").
+ *
+ * While prototype_hands.txt is beside the exe (and first person is on), each tracked controller is placed the way
+ * the head is: its position from where the head was at the recentre, in the chase camera's axes, added to the
+ * first-person eye point (firstperson.c). That point goes to the world through the camera's camera->world C, then
+ * into Alex's MODEL space through the inverse of his world transform (fp_anchor.c), and becomes that arm's wrist
+ * goal for hands_ik.c, which bends the arm in his pose right before the engine skins him.
+ *
+ * First pass: the wrist goes to the controller's grip point (a grip sits a few cm in front of a real wrist), the
+ * elbow bends towards the animated elbow, and the hand rides along with the forearm (the controller's own turn is
+ * not used until the controller-to-wrist alignment is measured). */
+#include <windows.h>
+#include <string.h>
+#include "hands.h"
+#include "hands_ik.h"
+#include "headpose_xr_hands.h"
+#include "firstperson.h"
+#include "fp_anchor.h"
+
+void log_msg(const char *fmt, ...);     /* proxy.c */
+
+/* ---- Settings ------------------------------------------------------------------------------------------------- */
+#define HANDS_SWITCH_FILE  "prototype_hands.txt"
+#define HANDS_POLL_MS      500u
+
+int g_hands_on;
+float g_hands_goal[2][3];   /* the last wrist goals, Alex's model space (for the connector) */
+int g_hands_valid[2];
+
+static int switch_there(void) {
+    static char path[MAX_PATH];
+    if (!path[0]) {
+        DWORD n = GetModuleFileNameA(NULL, path, MAX_PATH);
+        while (n && path[n - 1] != '\\') n--;
+        lstrcpynA(path + n, HANDS_SWITCH_FILE, MAX_PATH - (int)n);
+    }
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+static void poll_switch(void) {
+    static DWORD last;
+    DWORD now = GetTickCount();
+    if (now - last < HANDS_POLL_MS) return;
+    last = now;
+    int on = switch_there();
+    if (on != g_hands_on) {
+        g_hands_on = on;
+        log_msg("HANDS: %s", on ? "ON - prototype_hands.txt is there (needs first person and the headset)" : "off");
+    }
+}
+
+/* row-vector point / direction through a 4x4 */
+static void xform_point(const float p[3], const float M[16], float out[3]) {
+    for (int c = 0; c < 3; c++) out[c] = p[0] * M[c] + p[1] * M[4 + c] + p[2] * M[8 + c] + M[12 + c];
+}
+static void xform_dir(const float d[3], const float M[16], float out[3]) {
+    for (int c = 0; c < 3; c++) out[c] = d[0] * M[c] + d[1] * M[4 + c] + d[2] * M[8 + c];
+}
+
+void hands_frame(const float C[16]) {
+    static int was_set;
+    poll_switch();
+    HeadPose hp[2];
+    int v[2] = { 0, 0 };
+    void *go = NULL, *pose = NULL;
+    const float *T = NULL;
+    if (g_hands_on && g_fp_on && xrh_latest(hp, v) && (go = fp_player_object()) && (T = fp_object_transform(go)) &&
+        (pose = fp_player_pose(go))) {
+        Mat4 Tm, invT;
+        memcpy(&Tm, T, sizeof Tm);
+        hands_rigid_inverse(&invT, &Tm);
+        const float *iT = &invT.m[0][0];
+        float eye[3];
+        firstperson_eye_cam(eye);
+        HandGoal g[2];
+        memset(g, 0, sizeof g);
+        for (int h = 0; h < 2; h++) {
+            g_hands_valid[h] = v[h];
+            if (!v[h]) continue;
+            float cam[3] = { eye[0] + (float)hp[h].x_m, eye[1] + (float)hp[h].y_m, eye[2] + (float)hp[h].z_m }, w[3];
+            xform_point(cam, C, w);
+            xform_point(w, iT, g_hands_goal[h]);
+            for (int r = 0; r < 3; r++) {                       /* the controller's axes, kept for use_rot later */
+                float a[3] = { (float)hp[h].rot[3 * r], (float)hp[h].rot[3 * r + 1], (float)hp[h].rot[3 * r + 2] }, aw[3];
+                xform_dir(a, C, aw);
+                xform_dir(aw, iT, &g[h].wrist.m[r][0]);
+            }
+            memcpy(&g[h].wrist.m[3][0], g_hands_goal[h], sizeof g_hands_goal[h]);
+            g[h].wrist.m[3][3] = 1.0f;
+            g[h].valid = 1;
+            g[h].pole_auto = 1;
+        }
+        hands_set_goals(pose, &g[0], &g[1]);
+        was_set = 1;
+        return;
+    }
+    if (was_set) { hands_set_goals(NULL, NULL, NULL); was_set = 0; }
+}

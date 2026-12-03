@@ -31,6 +31,8 @@
 #include "headpose_markers.h"
 #include "headpose_xr.h"
 #include "firstperson.h"
+#include "hands.h"
+#include "hands_ik.h"
 #include "jitterlog.h"           /* declarations only; the recorder lives in headpose_xr.c */
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
@@ -164,11 +166,17 @@ static void __stdcall hook_set_camera(void *view, void *cam) {
         poll_keys();
         int number = view_number(view, cam);
         int fp = firstperson_on();
+        if (!fp) hands_frame(NULL);                   /* hands need first person: this clears them */
         if (g_active || g_from_xr || fp) {
             static const HeadPose none;
             HeadPose eye;
             const HeadPose *mine = g_from_xr ? &g_xr_pose : g_active ? &g_pose : &none;
-            if (fp) { firstperson_update((const float *)((char *)cam + OFF_CAM_TO_WORLD)); eye = *mine; firstperson_apply(&eye); mine = &eye; }
+            if (fp) {
+                const float *C = (const float *)((char *)cam + OFF_CAM_TO_WORLD);
+                firstperson_update(C);
+                hands_frame(C);                       /* the controllers -> Alex's wrist goals (hands.c) */
+                eye = *mine; firstperson_apply(&eye); mine = &eye;
+            }
             const HeadPose *h = g_target == 0 || g_target == number ? mine : &none;
             float slot[16];
             if (headpose_slot((const float *)((char *)cam + OFF_CAM_TO_WORLD), h, slot)) {
@@ -230,6 +238,8 @@ void headpose_install(void) {
     uintptr_t delta = (uintptr_t)engine - ENGINE_STATIC_BASE;
     if (headpose_install_at((void *)(VA_VIEW_SET_CAMERA + delta), VA_RENDER_RETURN + delta)) {
         headpose_markers_install(delta, current_pose);
+        log_msg("HANDS: the skin hook %s (acts only with prototype_hands.txt)", hands_install() ? "is in" :
+                "could NOT go in (engine moved, or the call bytes differ) - no hands this run");
         log_msg("HEADPOSE: installed on %p (engine at %p). Numpad 4/6 turn, 8/2 look, 1/3 and 7/9 move, 5 reset, "
                 "0 picks which View. Nothing is written until the first key.",
                 (void *)(VA_VIEW_SET_CAMERA + delta), (void *)engine);

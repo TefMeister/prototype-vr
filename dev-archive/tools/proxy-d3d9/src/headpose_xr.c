@@ -26,6 +26,7 @@
 
 #include "headpose_xr.h"
 #include "headpose_xr_math.h"
+#include "headpose_xr_hands.h"
 #define JITTERLOG_IMPLEMENTATION
 #include "jitterlog.h"           /* BeG0nE jitter recorder: writes only while the session runs */
 
@@ -206,6 +207,7 @@ static int create_session(void) {
     if (XR_FAILED(p_xrCreateReferenceSpace(g_xs, &rs, &g_local))) { log_msg("XR: no LOCAL space"); return 0; }
     rs.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_VIEW;
     if (XR_FAILED(p_xrCreateReferenceSpace(g_xs, &rs, &g_view))) { log_msg("XR: no VIEW space"); return 0; }
+    xrh_setup(p_gipa, g_xi, g_xs);               /* the controllers; the head works without them */
     log_msg("XR: session created; waiting for the runtime to start it");
     return 1;
 }
@@ -270,6 +272,7 @@ static void frame(void) {
         if (hx_head_from_xr(q, p, g_position && pos_ok, &h))
             log_msg("XR: RECENTRED: heading %.1f deg is now forward", hx_yaw_deg(q));
         publish(&h);
+        xrh_locate(g_local, fs.predictedDisplayTime);   /* the controllers, after the head: same recentre */
         poses++;
         if (GetTickCount() - last_log >= XR_POSE_LOG_MS) {
             log_msg("XR: head forward (%.3f %.3f %.3f) in camera axes, offset %+.3f %+.3f %+.3f m | frames %lu, poses %lu",

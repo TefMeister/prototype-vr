@@ -20,6 +20,8 @@
 #include "headpose.h"
 #include "firstperson.h"
 #include "fp_anchor.h"
+#include "hands.h"
+#include "hands_ik.h"
 #include "bridge.h"
 #include "bridge_d3d9.h"
 #include "ooff.h"
@@ -64,6 +66,19 @@ static void get_alex(char *out, size_t room, void *ctx) {
     int eyes = jl >= 0 && jr >= 0 && fp_joint_world(go, jl, l) && fp_joint_world(go, jr, r);
     _snprintf(out, room, "pos %.3f %.3f %.3f fwd %.3f %.3f %.3f | eyes(joints %d %d) %s %.3f %.3f %.3f", T[12], T[13], T[14],
               -T[8], -T[9], -T[10], jl, jr, eyes ? "at" : "unread", 0.5f * (l[0] + r[0]), 0.5f * (l[1] + r[1]), 0.5f * (l[2] + r[2]));
+}
+static void get_hands(char *out, size_t room, void *ctx) {
+    (void)ctx;
+    _snprintf(out, room, "on=%d | L %s %.3f %.3f %.3f | R %s %.3f %.3f %.3f | Alex skins seen %ld, arms bent %ld", g_hands_on,
+              g_hands_valid[0] ? "tracked" : "-", g_hands_goal[0][0], g_hands_goal[0][1], g_hands_goal[0][2],
+              g_hands_valid[1] ? "tracked" : "-", g_hands_goal[1][0], g_hands_goal[1][1], g_hands_goal[1][2],
+              g_hands_alex_skins, g_hands_applied);
+    size_t n = strlen(out);
+    _snprintf(out + n, room - n, " | skin calls %ld, alex pose %p, poses seen:", g_hands_skin_calls, hands_alex_pose());
+    for (int i = 0; i < HANDS_SEEN_MAX && g_hands_seen_pose[i]; i++) {
+        n = strlen(out);
+        _snprintf(out + n, room - n, " %p/%ld", g_hands_seen_pose[i], g_hands_seen_joints[i]);
+    }
 }
 static void cmd_fade(int argc, const char **argv, bridge_reply *r, void *ctx) {
     (void)ctx;
@@ -146,6 +161,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.up", BRIDGE_F32, &g_fp_up, 1, "first-person eye nudge: metres up (camera axes)");
     bridge_var("fp.side", BRIDGE_F32, &g_fp_side, 1, "first-person eye nudge: metres right (camera axes)");
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
+    bridge_var_fn("hands", get_hands, NULL, NULL, "switch, each controller tracked, its wrist goal in Alex's model space, arms bent so far");
     bridge_cmd("fade", cmd_fade, NULL, BRIDGE_CMD_ON_FRAME, "fade <0..1>: the engine's own SetCameraFade on Alex (0 = hidden, 1 = normal) [test]");
     bridge_cmd("head", cmd_head, NULL, 0, "head <yaw> <pitch> <x> <y> <z> | head off: a head pose in camera axes (deg, m)");
     if (bridge_start(HOST_NAME, HOST_VERSION))

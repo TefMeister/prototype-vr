@@ -32,6 +32,8 @@ double hx_yaw_deg(const float qf[4]) {
     return yaw_of(q) * HX_RAD2DEG;
 }
 
+static void to_game(const double q[4], const double p[3], int use_position, HeadPose *out);
+
 int hx_head_from_xr(const float qf[4], const float pf[3], int use_position, HeadPose *out) {
     double q[4] = { qf[0], qf[1], qf[2], qf[3] }, p[3] = { pf[0], pf[1], pf[2] };
     int rc = 0;
@@ -41,6 +43,16 @@ int hx_head_from_xr(const float qf[4], const float pf[3], int use_position, Head
         memcpy(g_p0, p, sizeof g_p0);
         rc = 1;
     }
+    to_game(q, p, use_position, out);
+    return rc;
+}
+
+void hx_pose_from_xr(const float qf[4], const float pf[3], HeadPose *out) {
+    double q[4] = { qf[0], qf[1], qf[2], qf[3] }, p[3] = { pf[0], pf[1], pf[2] };
+    to_game(q, p, 1, out);
+}
+
+static void to_game(const double q[4], const double p[3], int use_position, HeadPose *out) {
     /* take the start heading out: R_rel = Ry(-yaw0) R, d = Ry(-yaw0) (p - p0) */
     double R[9], Ry[9], Rr[9], d[3] = { 0, 0, 0 };
     double h = -HX_HALF_TURN * g_yaw0, qy[4] = { 0, sin(h), 0, cos(h) };
@@ -63,5 +75,4 @@ int hx_head_from_xr(const float qf[4], const float pf[3], int use_position, Head
     out->x_m = d[0];
     out->y_m = d[1];
     out->z_m = -d[2];
-    return rc;
 }

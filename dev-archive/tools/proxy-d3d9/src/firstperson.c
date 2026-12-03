@@ -95,3 +95,9 @@ void firstperson_apply(HeadPose *h) {
     h->y_m += g_off[1] + g_fp_up;
     h->z_m += g_off[2] + g_fp_forward;
 }
+
+void firstperson_eye_cam(float out[3]) {
+    out[0] = g_off[0] + g_fp_side;
+    out[1] = g_off[1] + g_fp_up;
+    out[2] = g_off[2] + g_fp_forward;
+}

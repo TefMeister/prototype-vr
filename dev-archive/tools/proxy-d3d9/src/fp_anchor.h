@@ -7,6 +7,7 @@ void *fp_player_object(void);                              /* Alex's GameObject*
 const float *fp_object_transform(const void *go);          /* his world 4x4 (row vectors, position in row 3), or NULL */
 int fp_joint_index(const void *go, const char *name);      /* a joint by name ("Eye_L"), or -1 */
 int fp_joint_world(const void *go, int j, float out[3]);   /* a joint's world position; 1 = ok */
+void *fp_player_pose(const void *go);                       /* his pure3d::Pose* (attribute "pose"), or NULL */
 int fp_set_fade(void *go, float alpha);                    /* the engine's own SetCameraFade message [hypothesis] */
 
 #endif

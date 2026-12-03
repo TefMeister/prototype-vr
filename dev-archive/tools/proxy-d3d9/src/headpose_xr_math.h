@@ -16,6 +16,10 @@ void hx_request_recentre(void);
  * Fills out (has_rot = 1). Returns 1 if this call recentred. Keeps the recentre state: one caller thread only. */
 int hx_head_from_xr(const float q[4], const float p[3], int use_position, HeadPose *out);
 
+/* Any other tracked pose (a controller) the same way, with the SAME recentre (no recentring here): position from
+ * where the head was at the recentre, in the camera's axes. Call after hx_head_from_xr, on the same thread. */
+void hx_pose_from_xr(const float q[4], const float p[3], HeadPose *out);
+
 /* Heading of an OpenXR orientation in degrees, positive = turned left (for the log). */
 double hx_yaw_deg(const float q[4]);
 

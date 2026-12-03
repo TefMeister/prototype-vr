@@ -115,6 +115,15 @@ int fp_joint_world(const void *go, int j, float out[3]) {
     return 1;
 }
 
+/* The object's pure3d::Pose* (attribute "pose"), or NULL. */
+void *fp_player_pose(const void *go) {
+    if (!go || !fp_engine_at_static_base()) return NULL;
+    const char *attr = find_attr(go, VA_KEY_POSE);
+    if (!readable(attr, 8)) return NULL;
+    void *pose = (void *)RD32(attr + OFF_ATTR_VALUE);
+    return readable(pose, 0x50) ? pose : NULL;
+}
+
 /* Fade the whole object: alpha 0 = hidden, 1 = normal (the camera's own occluder fade uses 0, 0.25 and 1.0).
  * [hypothesis] Calls engine code: do it from the game thread or once on a key, not every frame from the render hook. */
 int fp_set_fade(void *go, float alpha) {
