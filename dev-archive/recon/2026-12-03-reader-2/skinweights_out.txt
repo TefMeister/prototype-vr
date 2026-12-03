@@ -1,0 +1,26 @@
+== alex_reg_arms_alex_armsShape  (skeleton alex_reg_arms_skeleton) 1488 verts, y 0.839..1.575, palette ['Index_R', 'Index_Base_R', 'Wrist_R', 'Index_R_End', 'Middle_R', 'Middle_Base_R', 'Ring_Base_R', 'Ring_R', 'Pink_Base_R', 'Forarm_R', 'Thumb_Base_R', 'Pink_R', 'Ring_R_End', 'Middle_R_End', 'Thumb_R', 'Thumb_R_End', 'Pink_R_End', 'Elbow_R', 'Shoulder_Con_R', 'Clavicle_R', 'Spine_3', 'Clavicle_L', 'Shoulder_Con_L', 'Elbow_L', 'Forarm_L', 'Wrist_L', 'Thumb_Base_L', 'Thumb_L', 'Thumb_L_End', 'Pink_Base_L', 'Ring_Base_L', 'Middle_Base_L', 'Index_Base_L', 'Ring_L', 'Pink_L', 'Ring_L_End', 'Index_L', 'Index_L_End', 'Pink_L_End', 'Middle_L_End', 'Middle_L']
+   dominant joint counts: {'Forarm_R': 112, 'Forarm_L': 112, 'Wrist_R': 99, 'Wrist_L': 99, 'Shoulder_Con_R': 78, 'Shoulder_Con_L': 78, 'Clavicle_L': 52, 'Clavicle_R': 50, 'Spine_3': 44, 'Pink_L_End': 42, 'Thumb_R_End': 39, 'Thumb_L_End': 39}
+   verts touching Neck/Head/children: 0; moved ONLY by them: 0; ONLY by Head+children: 0
+   verts above y 1.60 NOT on Neck/Head: 0 {}
+== alex_reg_body_alex_bodyShape  (skeleton alex_reg_body_skeleton) 2512 verts, y -0.002..1.885, palette ['Ankle_R', 'Ball_R', 'Knee_R', 'Hip_R', 'Pelvis', 'Spine_1', 'Hip_L', 'Clavicle_R', 'Shoulder_Con_R', 'Spine_3', 'Spine_2', 'Neck', 'Head', 'Clavicle_L', 'Shoulder_Con_L', 'Knee_L', 'Ankle_L', 'Ball_L']
+   dominant joint counts: {'Head': 491, 'Pelvis': 398, 'Spine_3': 351, 'Ankle_R': 199, 'Ankle_L': 192, 'Spine_2': 133, 'Knee_R': 120, 'Knee_L': 119, 'Hip_L': 90, 'Hip_R': 83, 'Ball_R': 82, 'Ball_L': 80}
+   verts touching Neck/Head/children: 708; moved ONLY by them: 253; ONLY by Head+children: 193
+   head-touching y range 1.452..1.885
+   other joints mixed into head-touching verts: {'Spine_3': 455, 'Clavicle_R': 35, 'Spine_2': 37, 'Clavicle_L': 68}
+   verts above y 1.60 NOT on Neck/Head: 18 {'Clavicle_R': 3, 'Spine_3': 15}
+== alex_reg_body_alex_headShape  (skeleton alex_reg_body_skeleton) 2473 verts, y 1.408..1.873, palette ['Spine_3', 'Neck', 'Head', 'Jaw', 'Brow', 'Eye_R', 'EyeLid', 'Eye_L']
+   dominant joint counts: {'Head': 1905, 'Jaw': 446, 'Spine_3': 76, 'Brow': 24, 'Neck': 22}
+   verts touching Neck/Head/children: 2451; moved ONLY by them: 2369; ONLY by Head+children: 2369
+   head-touching y range 1.517..1.873
+   other joints mixed into head-touching verts: {'Spine_3': 82}
+   verts above y 1.60 NOT on Neck/Head: 2 {'Spine_3': 2}
+== alex_reg_body_AlexVestShape  (skeleton alex_reg_body_skeleton) 1268 verts, y 1.040..1.717, palette ['Clavicle_R', 'Shoulder_Con_R', 'Spine_3', 'Spine_2', 'Spine_1', 'Pelvis', 'Head', 'Neck', 'Clavicle_L', 'Shoulder_Con_L']
+   dominant joint counts: {'Clavicle_R': 1019, 'Neck': 90, 'Clavicle_L': 58, 'Shoulder_Con_L': 28, 'Spine_2': 27, 'Shoulder_Con_R': 20, 'Spine_1': 18, 'Head': 8}
+   verts touching Neck/Head/children: 405; moved ONLY by them: 0; ONLY by Head+children: 0
+   head-touching y range 1.452..1.717
+   other joints mixed into head-touching verts: {'Clavicle_R': 286, 'Spine_3': 343, 'Spine_2': 38, 'Clavicle_L': 114}
+   verts above y 1.60 NOT on Neck/Head: 112 {'Clavicle_R': 110, 'Clavicle_L': 2}
+== alex_reg_left_arm_alex_arms1Shape  (skeleton alex_reg_left_arm_skeleton) 749 verts, y 0.839..1.575, palette ['Spine_3', 'Clavicle_L', 'Shoulder_L', 'Elbow_L', 'Forarm_L', 'Wrist_L', 'Thumb_Base_L', 'Thumb_L', 'Thumb_L_End', 'Pink_Base_L', 'Ring_Base_L', 'Middle_Base_L', 'Index_Base_L', 'Ring_L', 'Pink_L', 'Ring_L_End', 'Index_L', 'Index_L_End', 'Pink_L_End', 'Middle_L_End', 'Middle_L']
+   dominant joint counts: {'Forarm_L': 112, 'Wrist_L': 99, 'Shoulder_L': 67, 'Clavicle_L': 52, 'Elbow_L': 44, 'Pink_L_End': 42, 'Thumb_L_End': 39, 'Ring_L_End': 27, 'Index_L_End': 27, 'Middle_L_End': 27, 'Pink_L': 25, 'Thumb_L': 24}
+   verts touching Neck/Head/children: 0; moved ONLY by them: 0; ONLY by Head+children: 0
+   verts above y 1.60 NOT on Neck/Head: 0 {}
