@@ -1,0 +1,71 @@
+SKELETON alex_reg_arms_skeleton (67 joints)
+  L: Clavicle_L=15, Shoulder_L=16, Elbow_L=17, Forarm_L=18, Wrist_L=19
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_L  parent Clavicle_L  local T (0.1842 -0.0378 0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_L     parent Shoulder_L  local T (0.2942 0.0000 0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_L    parent Elbow_L     local T (0.1544 0.0000 0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0. -0.  1.]]
+     Wrist_L     parent Forarm_L    local T (0.1421 0.0000 0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_L: Index_Base_L=20 Middle_Base_L=23 Ring_Base_L=26 Pink_Base_L=29 Thumb_Base_L=32
+  R: Clavicle_R=43, Shoulder_R=44, Elbow_R=45, Forarm_R=46, Wrist_R=47
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_R  parent Clavicle_R  local T (-0.1842 0.0379 -0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_R     parent Shoulder_R  local T (-0.2942 -0.0000 -0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_R    parent Elbow_R     local T (-0.1544 0.0000 0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0.  0.  1.]]
+     Wrist_R     parent Forarm_R    local T (-0.1421 -0.0000 -0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_R: Index_Base_R=48 Middle_Base_R=51 Ring_Base_R=54 Pink_Base_R=57 Thumb_Base_R=60 R_Wrist_Grapple=66
+SKELETON alex_reg_body_skeleton (67 joints)
+  L: Clavicle_L=15, Shoulder_L=16, Elbow_L=17, Forarm_L=18, Wrist_L=19
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_L  parent Clavicle_L  local T (0.1842 -0.0378 0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_L     parent Shoulder_L  local T (0.2942 0.0000 0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_L    parent Elbow_L     local T (0.1544 -0.0000 -0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0. -0.  1.]]
+     Wrist_L     parent Forarm_L    local T (0.1421 -0.0000 0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_L: Index_Base_L=20 Middle_Base_L=23 Ring_Base_L=26 Pink_Base_L=29 Thumb_Base_L=32
+  R: Clavicle_R=43, Shoulder_R=44, Elbow_R=45, Forarm_R=46, Wrist_R=47
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_R  parent Clavicle_R  local T (-0.1842 0.0378 -0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_R     parent Shoulder_R  local T (-0.2942 -0.0000 -0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_R    parent Elbow_R     local T (-0.1544 0.0000 0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0.  0.  1.]]
+     Wrist_R     parent Forarm_R    local T (-0.1421 -0.0000 -0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_R: Index_Base_R=48 Middle_Base_R=51 Ring_Base_R=54 Pink_Base_R=57 Thumb_Base_R=60 R_Wrist_Grapple=66
+SKELETON alex_reg_left_arm_skeleton (67 joints)
+  L: Clavicle_L=15, Shoulder_L=16, Elbow_L=17, Forarm_L=18, Wrist_L=19
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_L  parent Clavicle_L  local T (0.1842 -0.0378 0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_L     parent Shoulder_L  local T (0.2942 0.0000 0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_L    parent Elbow_L     local T (0.1544 0.0000 0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0. -0.  1.]]
+     Wrist_L     parent Forarm_L    local T (0.1421 0.0000 0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_L: Index_Base_L=20 Middle_Base_L=23 Ring_Base_L=26 Pink_Base_L=29 Thumb_Base_L=32
+  R: Clavicle_R=43, Shoulder_R=44, Elbow_R=45, Forarm_R=46, Wrist_R=47
+     clav->shoulder 0.1886  upper arm (shoulder->elbow) 0.2942  elbow->forarm 0.1544  forarm->wrist 0.1421  forearm (elbow->wrist) 0.2965  shoulder->wrist straight-line 0.5868
+     Shoulder_R  parent Clavicle_R  local T (-0.1842 0.0379 -0.0140)  local rot rows [[ 0.508 -0.86  -0.038] [-0.055  0.011 -0.998] [ 0.859  0.51  -0.042]]
+     Elbow_R     parent Shoulder_R  local T (-0.2942 -0.0000 -0.0000)  local rot rows [[ 0.973  0.231 -0.   ] [-0.231  0.973 -0.   ] [-0.    -0.     1.   ]]
+     Forarm_R    parent Elbow_R     local T (-0.1544 0.0000 0.0000)  local rot rows [[ 1.  0. -0.] [ 0.  1. -0.] [-0.  0.  1.]]
+     Wrist_R     parent Forarm_R    local T (-0.1421 -0.0000 -0.0000)  local rot rows [[ 0.995  0.081  0.064] [-0.095  0.962  0.256] [-0.041 -0.26   0.965]]
+     children of Wrist_R: Index_Base_R=48 Middle_Base_R=51 Ring_Base_R=54 Pink_Base_R=57 Thumb_Base_R=60 R_Wrist_Grapple=66
+SKELETON groundspike_large_skeleton (1 joints)
+  side L missing
+  side R missing
+SKELETON groundspike_mid_skeleton (1 joints)
+  side L missing
+  side R missing
+SKELETON groundspike_single_large_skeleton (1 joints)
+  side L missing
+  side R missing
+SKELETON groundspike_single_mid_skeleton (1 joints)
+  side L missing
+  side R missing
+SKELETON groundspike_single_small_skeleton (1 joints)
+  side L missing
+  side R missing
+SKELETON groundspike_small_skeleton (1 joints)
+  side L missing
+  side R missing
+
+MODEL-SPACE REST FRAMES (alex_reg_body_skeleton; rows = joint x, y, z axes in model space; row 3 = position)
+  Shoulder_L [[ 0.508 -0.86  -0.038  0.   ] [-0.055  0.011 -0.998  0.   ] [ 0.859  0.51  -0.042  0.   ] [ 0.214  1.517  0.045  1.   ]]
+  Elbow_L    [[ 0.482 -0.834 -0.267  0.   ] [-0.171  0.21  -0.963  0.   ] [ 0.859  0.51  -0.042  0.   ] [ 0.363  1.264  0.033  1.   ]]
+  Wrist_L    [[ 0.521 -0.78  -0.347  0.   ] [ 0.009  0.411 -0.912  0.   ] [ 0.854  0.471  0.221  0.   ] [ 0.506  1.016 -0.046  1.   ]]
+  Shoulder_R [[ 0.508  0.86   0.038  0.   ] [-0.055 -0.011  0.998  0.   ] [ 0.859 -0.51   0.042  0.   ] [-0.214  1.517  0.045  1.   ]]
+  Elbow_R    [[ 0.482  0.834  0.267  0.   ] [-0.171 -0.21   0.963  0.   ] [ 0.859 -0.51   0.042  0.   ] [-0.363  1.264  0.033  1.   ]]
+  Wrist_R    [[ 0.521  0.78   0.347  0.   ] [ 0.009 -0.411  0.912  0.   ] [ 0.854 -0.471 -0.221  0.   ] [-0.506  1.016 -0.046  1.   ]]

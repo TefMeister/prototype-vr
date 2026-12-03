@@ -1,0 +1,8 @@
+applied 1  wrist (0.250 1.350 -0.400)  upper 0.2942  forearm 0.2965  elbow->forarm 0.1544
+shoulder frame orthonormal err 4.77e-07
+shoulder +X . upper-arm dir = 1.0000 (want 1)
+elbow +X . forearm dir     = 1.0000 (want 1)
+index fingertip relative to wrist changed by 8.94e-08 (want 0)
+S[45] (Elbow_R, not driven) identity err 4.77e-07 (want 0)
+S[19] == invBind x A err 0.00e+00
+re-apply 1: elbow moved 2.98e-08 (idempotent, want ~0)
