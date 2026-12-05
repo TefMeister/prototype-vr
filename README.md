@@ -2,6 +2,8 @@
 
 **Prototype** (2009), a flat-to-VR modding project. Started 2026-09-13.
 
+**Download:** [Prototype VR 0.1.0](https://github.com/TefMeister/prototype-vr/releases/tag/v0.1.0), the first build that puts the game in a VR headset: an early, unfinished work in progress (flat picture, head tracking, first person, arms following the controllers). Read the cautions on the release page first.
+
 | Folder | What lives here |
 | --- | --- |
 | [`dev-archive/`](dev-archive/) | The live mod source, tools, and recon evidence. |
