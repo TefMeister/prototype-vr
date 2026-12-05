@@ -19,7 +19,7 @@ int xrpic_layer(const XrCompositionLayerBaseHeader **out);
 #endif
 
 /* Read-outs for the connector. */
-extern volatile long g_xrpic_on, g_xrpic_copies, g_xrpic_uploads, g_xrpic_layers;
+extern volatile long g_xrpic_on, g_xrpic_copies, g_xrpic_uploads, g_xrpic_layers, g_xrpic_skipped, g_xrpic_resets;
 extern int g_xrpic_w, g_xrpic_h, g_xrpic_format;
 
 #endif

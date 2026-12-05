@@ -64,6 +64,8 @@ static void cs_init(void) {
 /* ---- Game thread: the pose of the frame being drawn ----------------------------------------------- */
 static float g_fq[4] = { 0, 0, 0, 1 }, g_fp[3], g_fh = PIC_DEFAULT_HFOV, g_fv = PIC_DEFAULT_VFOV;
 static int g_have_pose;
+static int g_scene_this_frame;          /* the scene camera was set since the last Present (2026-12-05 freeze) */
+volatile long g_xrpic_skipped, g_xrpic_resets;
 
 void xrpic_note_frame(const float q[4], const float p[3], float hfov_rad, float vfov_rad) {
     memcpy(g_fq, q, sizeof g_fq);
@@ -71,6 +73,7 @@ void xrpic_note_frame(const float q[4], const float p[3], float hfov_rad, float 
     g_fh = (hfov_rad > PIC_FOV_MIN && hfov_rad < PIC_FOV_MAX) ? hfov_rad : PIC_DEFAULT_HFOV;
     g_fv = (vfov_rad > PIC_FOV_MIN && vfov_rad < PIC_FOV_MAX) ? vfov_rad : PIC_DEFAULT_VFOV;
     g_have_pose = 1;
+    g_scene_this_frame = 1;
 }
 
 /* ---- Game thread: Present -------------------------------------------------------------------------- */
@@ -80,7 +83,7 @@ static D3DFORMAT g_sf;
 
 static void drop(IDirect3DSurface9 **s) { if (*s) { IDirect3DSurface9_Release(*s); *s = NULL; } }
 
-void xrpic_reset(void) { drop(&g_resolve); drop(&g_sys); }
+void xrpic_reset(void) { drop(&g_resolve); drop(&g_sys); g_scene_this_frame = 0; g_xrpic_resets++; }
 
 static int slot_size(Slot *s, int w, int h) {
     if (s->px && s->w == w && s->h == h) return 1;
@@ -98,6 +101,8 @@ void xrpic_present(void *device) {
     D3DSURFACE_DESC d;
     D3DLOCKED_RECT lr;
     if (!g_session_on || !g_have_pose || !dev) return;
+    if (!g_scene_this_frame) { g_xrpic_skipped++; return; }   /* menus, films, loading: no copy, the last picture stays */
+    g_scene_this_frame = 0;
     cs_init();
     if (FAILED(IDirect3DDevice9_GetBackBuffer(dev, 0, 0, D3DBACKBUFFER_TYPE_MONO, &bb)) || !bb) return;
     IDirect3DSurface9_GetDesc(bb, &d);
@@ -256,8 +261,9 @@ int xrpic_layer(const XrCompositionLayerBaseHeader **out) {
     if (got && g_front->px) upload(g_front);
     if (GetTickCount() - last_log >= PIC_LOG_MS) {
         last_log = GetTickCount();
-        log_msg("XRPIC: game pictures copied %ld, sent to the headset %ld, frames with the picture %ld (%dx%d)",
-                g_xrpic_copies, g_xrpic_uploads, g_xrpic_layers, g_scw, g_sch);
+        log_msg("XRPIC: game pictures copied %ld (skipped, no scene %ld; device resets %ld), sent to the headset %ld, "
+                "frames with the picture %ld (%dx%d)", g_xrpic_copies, g_xrpic_skipped, g_xrpic_resets, g_xrpic_uploads,
+                g_xrpic_layers, g_scw, g_sch);
     }
     if (!g_have_image) return 0;
     memset(&g_layer, 0, sizeof g_layer);

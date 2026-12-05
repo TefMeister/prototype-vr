@@ -8,7 +8,7 @@ if command -v i686-w64-mingw32-clang >/dev/null 2>&1; then
 else
     CC="$(ls -d "$(cygpath -u "$LOCALAPPDATA")"/Microsoft/WinGet/Packages/MartinStorsjo.LLVM-MinGW.UCRT_*/llvm-mingw-*-ucrt-x86_64/bin/i686-w64-mingw32-clang.exe 2>/dev/null | sort | tail -1)"
 fi
-XR="src/headpose_xr.c src/headpose_xr_hands.c src/headpose_xr_math.c -Ithird_party/openxr/include -ldxguid -lversion"
+XR="src/headpose_xr.c src/headpose_xr_hands.c src/headpose_xr_math.c src/xr_picture.c -Ithird_party/openxr/include -ldxguid -lversion"
 mkdir -p build/tests
 "$CC" -O2 -o build/tests/hp.exe test/headpose_selftest.c src/headpose_math.c
 "$CC" -O2 -o build/tests/hx.exe test/headpose_xr_selftest.c src/headpose_xr_math.c src/headpose_math.c

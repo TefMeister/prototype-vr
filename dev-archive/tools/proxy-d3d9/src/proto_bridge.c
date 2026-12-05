@@ -118,9 +118,14 @@ static HRESULT STDMETHODCALLTYPE hooked_present(IDirect3DDevice9 *dev, const REC
     return g_real_present(dev, s, d, w, rg);
 }
 static HRESULT STDMETHODCALLTYPE hooked_reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp) {
+    HRESULT hr;
+    log_msg("RESET: the game resets the device (%ux%u windowed=%d) on thread %lu ...", pp ? pp->BackBufferWidth : 0,
+            pp ? pp->BackBufferHeight : 0, pp ? pp->Windowed : -1, GetCurrentThreadId());
     bridge_d3d9_reset();
     xrpic_reset();
-    return g_real_reset(dev, pp);
+    hr = g_real_reset(dev, pp);
+    log_msg("RESET: done, hr=0x%08lX", (unsigned long)hr);
+    return hr;
 }
 static int patch_slot(void **vtable, int idx, void *mine, void **real) {
     DWORD old;
