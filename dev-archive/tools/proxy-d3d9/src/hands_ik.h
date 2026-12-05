@@ -21,6 +21,7 @@ extern void *volatile g_hands_seen_pose[HANDS_SEEN_MAX];     /* the first distin
 extern volatile LONG g_hands_seen_joints[HANDS_SEEN_MAX];    /* ...and their skeletons' joint counts */
 extern volatile LONG g_hands_skin_tid, g_hands_skin_tid_other;  /* the skin hook's thread, and any second one */
 void *hands_alex_pose(void);
+extern int g_hide_head;                                      /* PRO-003: 0 off, 1 head, 2 head and neck */
 
 void hands_rigid_inverse(Mat4 *out, const Mat4 *M);
 /* the controller's grip frame (rows +X, +Y, forward, point; model space) -> the Wrist joint matrix for that hand */

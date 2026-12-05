@@ -164,6 +164,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.up", BRIDGE_F32, &g_fp_up, 1, "first-person eye nudge: metres up (camera axes)");
     bridge_var("fp.side", BRIDGE_F32, &g_fp_side, 1, "first-person eye nudge: metres right (camera axes)");
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
+    bridge_var("fp.hidehead", BRIDGE_I32, &g_hide_head, 1, "hide Alex's own head in first person: 0 off, 1 head, 2 head and neck");
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
     bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
     bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");

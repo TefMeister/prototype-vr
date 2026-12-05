@@ -73,8 +73,8 @@ void hands_frame(const float C[16]) {
     int v[2] = { 0, 0 };
     void *go = NULL, *pose = NULL;
     const float *T = NULL;
-    if (g_hands_on && g_fp_on && xrh_latest(hp, v) && (go = fp_player_object()) && (T = fp_object_transform(go)) &&
-        (pose = fp_player_pose(go))) {
+    if (g_fp_on && (go = fp_player_object()) && (T = fp_object_transform(go)) && (pose = fp_player_pose(go))) {
+        if (!(g_hands_on && xrh_latest(hp, v))) v[0] = v[1] = 0;   /* no arm goals: the head hide still needs his pose */
         Mat4 Tm, invT;
         memcpy(&Tm, T, sizeof Tm);
         hands_rigid_inverse(&invT, &Tm);

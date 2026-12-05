@@ -41,6 +41,10 @@
 #define HANDS_MATCH_TOL      0.002f       /* metres / matrix units: a skin is Alex's when root and head match this well */
 #define HANDS_ROOT_JOINT     1
 #define HANDS_HEAD_JOINT     37
+#define HEAD_FIRST_JOINT     37           /* Head; 38-42 Jaw, Brow, EyeLid, Eye_R, Eye_L are its children */
+#define HEAD_LAST_JOINT      42
+#define HEAD_NECK_JOINT      36
+#define HEAD_SHRINK          0.001f       /* the head's vertices pulled into its joint: gone from the first-person view */
 #define HANDS_TWIST_SHARE    0.5f         /* the forearm twist joint takes this much of the wrist's roll (no candy-wrap) */
 #define HANDS_TWIST_MIN_PROJ 0.2f         /* skip the share when the wrist is bent so far that its roll is unclear */
 
@@ -191,6 +195,28 @@ int hands_apply_to_pose(void *pose, const HandGoal *left, const HandGoal *right,
     return 1;
 }
 
+/* PRO-003 (2026-12-05): hide Alex's own head in first person. Only the skinning matrices S change (A stays as the
+ * engine made it, so the root/head match in is_alex() keeps working): S = S x (shrink about the head joint), for the
+ * head and its children, and with mode 2 the neck too. Mode 0 = off. */
+int g_hide_head = 2;   /* 2026-12-05 live: 2 leaves less of the hood ring than 1 */
+static void hide_head(void *pose) {
+    char *P = (char *)pose;
+    char *skel = *(char **)(P + OFF_POSE_SKELETON);
+    Mat4 *A = *(Mat4 **)(P + OFF_POSE_MODEL), *S = *(Mat4 **)(P + OFF_POSE_SKIN);
+    if (!skel || !A || !S || *(unsigned *)(skel + OFF_SKEL_NJOINTS) <= HEAD_LAST_JOINT) return;
+    int first = g_hide_head >= 2 ? HEAD_NECK_JOINT : HEAD_FIRST_JOINT;
+    V3 h = row(&A[g_hide_head >= 2 ? HEAD_NECK_JOINT : HEAD_FIRST_JOINT], 3);
+    Mat4 M;                                                            /* v -> (v - h) * k + h */
+    memset(&M, 0, sizeof M);
+    M.m[0][0] = M.m[1][1] = M.m[2][2] = HEAD_SHRINK; M.m[3][3] = 1;
+    setrow(&M, 3, mul(h, 1.0f - HEAD_SHRINK), 1);
+    for (int j = first; j <= HEAD_LAST_JOINT; j++) {
+        Mat4 base;
+        matmul(&base, &(*(Mat4 **)(skel + OFF_SKEL_INVBIND))[j], &A[j]);   /* fresh S, so a second skin pass cannot shrink twice */
+        matmul(&S[j], &base, &M);
+    }
+}
+
 /* ---- the hook: one rel32 call patch, runs right before the skinner reads Pose->S --------------------- */
 typedef void (__fastcall *SkinStartFn)(void *skinState, void *edx);
 volatile LONG g_hands_applied, g_hands_alex_skins;
@@ -261,6 +287,7 @@ static void __fastcall skin_start_hook(void *skinState, void *edx) {
         do { s0 = g_seq; memcpy(g, g_goal, sizeof g); } while ((s0 & 1) || s0 != g_seq);
         if (hands_apply_to_pose(pose, &g[0], &g[1], kL, kR))   /* idempotent: safe for each of Alex's skins */
             InterlockedIncrement(&g_hands_applied);
+        if (g_hide_head) hide_head(pose);
     }
     ((SkinStartFn)VA_SKIN_START)(skinState, edx);
 }

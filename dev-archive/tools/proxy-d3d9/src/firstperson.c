@@ -5,8 +5,12 @@
  * View (headpose.c), so the eye sits at Alex's head and any head turn (keys or headset) turns about it.
  *
  * Where the eye point comes from (fp.anchor, changeable live through the connector):
- *   1 ROOT (default): Alex's world position (fp_anchor.c, the reader's chain) + FP_EYE_HEIGHT_M up his own up axis.
- *     Steady: it follows Alex, not his animated head, which is what a headset wearer wants.
+ *   1 ROOT (default): where his eyes are when he stands, fixed to his body: Alex's world position (fp_anchor.c, the
+ *     reader's chain) + FP_EYE_HEIGHT_M up and FP_EYE_FWD_M forward along his own axes. Steady: it follows Alex, not
+ *     his animated head, which is what a headset wearer wants. 2026-12-05: his world position is at his HIPS (his
+ *     pose's joints are measured from Character_Root: the root joints read 0 live, the head 0.55 m up), so the eyes
+ *     are 0.671 m above it (rest Eye_L/R 1.738 m minus Character_Root 1.067 m), not the 1.74 m used until b009,
+ *     which put the eye about a metre above his head.
  *   2 EYES: the midpoint of his Eye_L and Eye_R joints, as animated (bobs with every step and blow).
  *   0 FIXED: a point fixed in the chase camera's axes (forward 3.85 m, up 0.40 m, found live first; the chase camera
  *     orbits Alex at a steady distance, so it lands near him, but measured live it sits about 0.5 m above his feet,
@@ -21,7 +25,8 @@
 #define FP_SWITCH_FILE   "prototype_firstperson.txt"
 #define FP_FIXED_UP_M    0.40f      /* mode FIXED: above the chase camera's line, camera axes                */
 #define FP_FIXED_FWD_M   3.85f      /* mode FIXED: in front of it                                            */
-#define FP_EYE_HEIGHT_M  1.74f      /* mode ROOT: Alex's eyes above his root (Eye_L/R rest height in alex.p3d) */
+#define FP_EYE_HEIGHT_M  0.671f     /* mode ROOT: his eyes above his world position (= his hips), alex.p3d rest */
+#define FP_EYE_FWD_M     0.114f     /* mode ROOT: his eyes in front of it (rest z -0.094 vs Character_Root +0.020) */
 #define FP_POLL_MS       500u
 enum { FP_FIXED = 0, FP_ROOT = 1, FP_EYES = 2 };
 
@@ -70,7 +75,7 @@ static int eye_world(float e[3]) {
     }
     const float *T = fp_object_transform(go);
     if (!T) return 0;
-    for (int c = 0; c < 3; c++) e[c] = T[12 + c] + FP_EYE_HEIGHT_M * T[4 + c];
+    for (int c = 0; c < 3; c++) e[c] = T[12 + c] + FP_EYE_HEIGHT_M * T[4 + c] - FP_EYE_FWD_M * T[8 + c];   /* he faces -Z */
     return 1;
 }
 
