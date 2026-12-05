@@ -276,8 +276,16 @@ static void frame(void) {
         if (!pos_ok) p[0] = p[1] = p[2] = 0.0f;
         jl_pose_q(q[0], q[1], q[2], q[3], p[0], p[1], p[2]);
         if (InterlockedExchange(&g_recentre_req, 0)) hx_request_recentre();
-        if (hx_head_from_xr(q, p, g_position && pos_ok, &h))
-            log_msg("XR: RECENTRED: heading %.1f deg is now forward", hx_yaw_deg(q));
+        switch (hx_head_from_xr(q, p, g_position && pos_ok, &h)) {
+        case 1:
+            log_msg("XR: RECENTRED: heading %.1f deg is now forward; start position %s", hx_yaw_deg(q),
+                    g_position && pos_ok ? "taken now" : "waits for the headset to report one");
+            if (g_position && pos_ok) log_msg("XR: start position %.3f %.3f %.3f m", p[0], p[1], p[2]);
+            break;
+        case 2:
+            log_msg("XR: start position %.3f %.3f %.3f m (the first frame that had one)", p[0], p[1], p[2]);
+            break;
+        }
         publish(&h, q, p);
         xrh_locate(g_local, fs.predictedDisplayTime);   /* the controllers, after the head: same recentre */
         poses++;

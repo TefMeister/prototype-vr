@@ -112,6 +112,21 @@ int main(void) {
         CHECK(diff16(m, k) < TOL, "after recentring: forward = start heading, 10 up stays");
     }
 
+    /* 4b. recentre on a frame with NO position yet (Quest via Virtual Desktop, 2026-12-05): the start position must
+     * come from the first frame that has one, not (0,0,0) - that put the eye 1.06 m too high for a whole run. */
+    {
+        float none[3] = { 0, 0, 0 }, start[3] = { 0.4f, 1.7f, -0.3f }, right[3] = { 0.5f, 1.7f, -0.3f };
+        HeadPose h;
+        q_axis(0, 1, 0, 0, qa);
+        hx_request_recentre();
+        CHECK(hx_head_from_xr(qa, none, 0, &h) == 1, "recentre with no position: heading taken");
+        CHECK(fabs(h.x_m) + fabs(h.y_m) + fabs(h.z_m) < 1e-9, "no position yet: no offset");
+        CHECK(hx_head_from_xr(qa, start, 1, &h) == 2, "first frame with a position: start position taken");
+        CHECK(fabs(h.x_m) + fabs(h.y_m) + fabs(h.z_m) < 1e-6, "at the start position: offset 0 (was 1.7 m up)");
+        CHECK(hx_head_from_xr(qa, right, 1, &h) == 0, "later frames: no new start");
+        CHECK(fabs(fabs(h.x_m) - 0.1) < 1e-6 && fabs(h.y_m) + fabs(h.z_m) < 1e-6, "10 cm step after: 10 cm offset");
+    }
+
     /* 5. random heads vs the quaternion route: the head's right/up/forward in camera axes, and its offset */
     srand(77);
     for (int n = 0; n < RANDOM_CASES; n++) {

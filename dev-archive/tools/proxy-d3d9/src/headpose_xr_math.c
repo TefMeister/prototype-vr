@@ -7,7 +7,7 @@
 #define HX_HALF_TURN 0.5           /* a quaternion holds HALF its rotation angle */
 #define HX_RAD2DEG   57.29577951308232
 
-static int g_recentre = 1;
+static int g_recentre = 1, g_p0_pending;
 static double g_yaw0, g_p0[3];
 
 void hx_request_recentre(void) { g_recentre = 1; }
@@ -40,8 +40,16 @@ int hx_head_from_xr(const float qf[4], const float pf[3], int use_position, Head
     if (g_recentre) {
         g_recentre = 0;
         g_yaw0 = yaw_of(q);
-        memcpy(g_p0, p, sizeof g_p0);
+        /* 2026-12-05 (Quest via Virtual Desktop): the first frames carry the heading but no position yet. Taking
+         * (0,0,0) as the start put the eye 1.06 m above Alex's for a whole run, so the start POSITION waits for the
+         * first frame that has one. */
+        if (use_position) { memcpy(g_p0, p, sizeof g_p0); g_p0_pending = 0; }
+        else g_p0_pending = 1;
         rc = 1;
+    } else if (g_p0_pending && use_position) {
+        memcpy(g_p0, p, sizeof g_p0);
+        g_p0_pending = 0;
+        rc = 2;
     }
     to_game(q, p, use_position, out);
     return rc;
