@@ -74,6 +74,9 @@ static void get_hands(char *out, size_t room, void *ctx) {
               g_hands_valid[1] ? "tracked" : "-", g_hands_goal[1][0], g_hands_goal[1][1], g_hands_goal[1][2],
               g_hands_alex_skins, g_hands_applied);
     size_t n = strlen(out);
+    _snprintf(out + n, room - n, " | threads: camera %ld, skin %ld, skin also %ld", g_hands_cam_tid, g_hands_skin_tid,
+              g_hands_skin_tid_other);
+    n = strlen(out);
     _snprintf(out + n, room - n, " | skin calls %ld, alex pose %p, poses seen:", g_hands_skin_calls, hands_alex_pose());
     for (int i = 0; i < HANDS_SEEN_MAX && g_hands_seen_pose[i]; i++) {
         n = strlen(out);
@@ -161,6 +164,9 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.up", BRIDGE_F32, &g_fp_up, 1, "first-person eye nudge: metres up (camera axes)");
     bridge_var("fp.side", BRIDGE_F32, &g_fp_side, 1, "first-person eye nudge: metres right (camera axes)");
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
+    bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
+    bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
+    bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");
     bridge_var_fn("hands", get_hands, NULL, NULL, "switch, each controller tracked, its wrist goal in Alex's model space, arms bent so far");
     bridge_cmd("fade", cmd_fade, NULL, BRIDGE_CMD_ON_FRAME, "fade <0..1>: the engine's own SetCameraFade on Alex (0 = hidden, 1 = normal) [test]");
     bridge_cmd("head", cmd_head, NULL, 0, "head <yaw> <pitch> <x> <y> <z> | head off: a head pose in camera axes (deg, m)");

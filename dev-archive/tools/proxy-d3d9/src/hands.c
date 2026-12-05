@@ -7,9 +7,11 @@
  * into Alex's MODEL space through the inverse of his world transform (fp_anchor.c), and becomes that arm's wrist
  * goal for hands_ik.c, which bends the arm in his pose right before the engine skins him.
  *
- * First pass: the wrist goes to the controller's grip point (a grip sits a few cm in front of a real wrist), the
- * elbow bends towards the animated elbow, and the hand rides along with the forearm (the controller's own turn is
- * not used until the controller-to-wrist alignment is measured). */
+ * First pass (2026-12-03): the wrist went to the grip point and rode along with the forearm.
+ * 2026-12-05: the hand turns with the controller (hands.twist): the grip frame is turned into Alex's wrist frame by
+ * hands_wrist_from_grip (measured from his rest hand), and the goal moves from the grip point back to the wrist
+ * (hands.back along the fingers, hands.palm towards the back of the hand). The elbow still bends towards the
+ * animated elbow. */
 #include <windows.h>
 #include <string.h>
 #include "hands.h"
@@ -23,10 +25,15 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 /* ---- Settings ------------------------------------------------------------------------------------------------- */
 #define HANDS_SWITCH_FILE  "prototype_hands.txt"
 #define HANDS_POLL_MS      500u
+#define HANDS_BACK_M       0.08f  /* grip point -> wrist joint, along the fingers (his finger bases sit 0.095 m out) */
+#define HANDS_PALM_M       0.02f  /* grip point -> wrist joint, towards the back of the hand (the grip is in the fist) */
 
 int g_hands_on;
 float g_hands_goal[2][3];   /* the last wrist goals, Alex's model space (for the connector) */
 int g_hands_valid[2];
+int g_hands_twist = 1;               /* 1 = the hand turns with the controller, 0 = it rides with the forearm (b007) */
+float g_hands_back = HANDS_BACK_M, g_hands_palm = HANDS_PALM_M;   /* live through the connector */
+LONG g_hands_cam_tid;                /* the camera hook's thread, beside hands_ik.c's skin-hook thread */
 
 static int switch_there(void) {
     static char path[MAX_PATH];
@@ -60,6 +67,7 @@ static void xform_dir(const float d[3], const float M[16], float out[3]) {
 
 void hands_frame(const float C[16]) {
     static int was_set;
+    g_hands_cam_tid = (LONG)GetCurrentThreadId();
     poll_switch();
     HeadPose hp[2];
     int v[2] = { 0, 0 };
@@ -79,17 +87,21 @@ void hands_frame(const float C[16]) {
             g_hands_valid[h] = v[h];
             if (!v[h]) continue;
             float cam[3] = { eye[0] + (float)hp[h].x_m, eye[1] + (float)hp[h].y_m, eye[2] + (float)hp[h].z_m }, w[3];
+            Mat4 K;                                              /* the grip frame in Alex's model space */
+            memset(&K, 0, sizeof K);
             xform_point(cam, C, w);
-            xform_point(w, iT, g_hands_goal[h]);
-            for (int r = 0; r < 3; r++) {                       /* the controller's axes, kept for use_rot later */
+            xform_point(w, iT, &K.m[3][0]);
+            K.m[3][3] = 1.0f;
+            for (int r = 0; r < 3; r++) {                        /* rows: the grip's +X, +Y, forward (camera axes) */
                 float a[3] = { (float)hp[h].rot[3 * r], (float)hp[h].rot[3 * r + 1], (float)hp[h].rot[3 * r + 2] }, aw[3];
                 xform_dir(a, C, aw);
-                xform_dir(aw, iT, &g[h].wrist.m[r][0]);
+                xform_dir(aw, iT, &K.m[r][0]);
             }
-            memcpy(&g[h].wrist.m[3][0], g_hands_goal[h], sizeof g_hands_goal[h]);
-            g[h].wrist.m[3][3] = 1.0f;
+            hands_wrist_from_grip(&g[h].wrist, &K, h, g_hands_back, g_hands_palm);
+            memcpy(g_hands_goal[h], &g[h].wrist.m[3][0], sizeof g_hands_goal[h]);
             g[h].valid = 1;
             g[h].pole_auto = 1;
+            g[h].use_rot = g_hands_twist;
         }
         hands_set_goals(pose, &g[0], &g[1]);
         was_set = 1;

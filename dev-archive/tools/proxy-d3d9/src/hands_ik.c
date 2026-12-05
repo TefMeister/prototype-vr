@@ -41,6 +41,8 @@
 #define HANDS_MATCH_TOL      0.002f       /* metres / matrix units: a skin is Alex's when root and head match this well */
 #define HANDS_ROOT_JOINT     1
 #define HANDS_HEAD_JOINT     37
+#define HANDS_TWIST_SHARE    0.5f         /* the forearm twist joint takes this much of the wrist's roll (no candy-wrap) */
+#define HANDS_TWIST_MIN_PROJ 0.2f         /* skip the share when the wrist is bent so far that its roll is unclear */
 
 typedef struct { float x, y, z; } V3;
 
@@ -91,6 +93,30 @@ static void rotate_rows(Mat4 *M, const float R[3][3]) {               /* M.rot =
     }
 }
 
+/* Rodrigues on each axis row: turn M's rotation by th radians about the unit axis k (position kept). */
+static void rotate_about(Mat4 *M, V3 k, float th) {
+    float c = cosf(th), s = sinf(th);
+    for (int r = 0; r < 3; r++) {
+        V3 v = row(M, r);
+        V3 out = add(add(mul(v, c), mul(cross(k, v), s)), mul(k, dot(k, v) * (1.0f - c)));
+        M->m[r][0] = out.x; M->m[r][1] = out.y; M->m[r][2] = out.z;
+    }
+}
+
+/* The controller's grip frame -> Alex's Wrist joint (2026-12-05). K rows: the grip's +X, +Y and forward (OpenXR -Z),
+ * row 3 the grip point, all in Alex's model space. Alex's rest hand in each wrist's own axes (alex.p3d, measured
+ * 2026-12-05 with handframe.py): LEFT fingers +X, index side +Y, the fingers curl to -Z (palm faces -Z); RIGHT is the
+ * mirror: fingers -X, index side -Y, palm faces +Z. OpenXR's grip: forward along the straightened index finger, +X out
+ * of the left palm and into the right palm (so +X points right on both hands), +Y up the thumb side.
+ * The wrist joint sits back_m behind the grip point along the fingers and palm_m towards the back of the hand. */
+void hands_wrist_from_grip(Mat4 *out, const Mat4 *K, int right, float back_m, float palm_m) {
+    V3 x = row(K, 0), y = row(K, 1), f = row(K, 2), p = row(K, 3);
+    V3 palm = right ? mul(x, -1.0f) : x;                               /* the palm's outward normal */
+    if (!right) { setrow(out, 0, f, 0); setrow(out, 1, y, 0); setrow(out, 2, mul(x, -1.0f), 0); }
+    else { setrow(out, 0, mul(f, -1.0f), 0); setrow(out, 1, mul(y, -1.0f), 0); setrow(out, 2, mul(x, -1.0f), 0); }
+    setrow(out, 3, sub(sub(p, mul(f, back_m)), mul(palm, palm_m)), 1);
+}
+
 /* ---- one arm ---------------------------------------------------------------------------------------- */
 
 /* Overwrites A[] for shoulder, elbow, forarm, wrist; marks them in `mod`. Returns 1 if written. */
@@ -124,8 +150,17 @@ static int solve_arm(Mat4 *A, int sh, int el, int fa, int wr, const HandGoal *g,
     delta_rot(R, fo0, n0, fo1, n1);
     rotate_rows(&A[el], R); setrow(&A[el], 3, E, 1);
     rotate_rows(&A[fa], R); setrow(&A[fa], 3, add(E, mul(fo1, Lf)), 1); /* twist joint: follows the elbow */
-    if (g->use_rot) A[wr] = g->wrist;                                   /* wrist turns with the controller */
-    else rotate_rows(&A[wr], R);                                        /* wrist rides along with the forearm */
+    Mat4 ride = A[wr];
+    rotate_rows(&ride, R);                                              /* the wrist riding along with the forearm */
+    if (g->use_rot) {                                                   /* the wrist turns with the controller... */
+        V3 a = row(&ride, 1), b = row(&g->wrist, 1);
+        a = sub(a, mul(fo1, dot(a, fo1))); b = sub(b, mul(fo1, dot(b, fo1)));
+        if (len(a) > HANDS_TWIST_MIN_PROJ && len(b) > HANDS_TWIST_MIN_PROJ) {   /* ...and the forearm takes part of its roll */
+            norm(&a); norm(&b);
+            rotate_about(&A[fa], fo1, HANDS_TWIST_SHARE * atan2f(dot(cross(a, b), fo1), dot(a, b)));
+        }
+        A[wr] = g->wrist;
+    } else A[wr] = ride;
     setrow(&A[wr], 3, W, 1);
     mod[sh] = mod[el] = mod[fa] = mod[wr] = 1;
     return 1;
@@ -209,8 +244,14 @@ static int is_alex(void *pose) {
     return same_joint(&A[HANDS_ROOT_JOINT], &B[HANDS_ROOT_JOINT]) && same_joint(&A[HANDS_HEAD_JOINT], &B[HANDS_HEAD_JOINT]);
 }
 
+/* which threads run the skin hook (the reader's tearing question: is it the camera hook's thread?) */
+volatile LONG g_hands_skin_tid, g_hands_skin_tid_other;
+
 static void __fastcall skin_start_hook(void *skinState, void *edx) {
     void *pose = *(void **)((char *)skinState + OFF_SKINSTATE_POSE);
+    LONG tid = (LONG)GetCurrentThreadId();
+    if (tid != g_hands_skin_tid && InterlockedCompareExchange(&g_hands_skin_tid, tid, 0) != 0 && tid != g_hands_skin_tid)
+        g_hands_skin_tid_other = tid;
     InterlockedIncrement(&g_hands_skin_calls);
     if (pose) note_pose(pose);
     if (pose && is_alex(pose)) {

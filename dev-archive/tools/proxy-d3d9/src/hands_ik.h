@@ -19,9 +19,12 @@ extern volatile LONG g_hands_applied, g_hands_alex_skins;   /* counters for the 
 extern volatile LONG g_hands_skin_calls;                     /* every call of the hooked skin start */
 extern void *volatile g_hands_seen_pose[HANDS_SEEN_MAX];     /* the first distinct poses it saw...   */
 extern volatile LONG g_hands_seen_joints[HANDS_SEEN_MAX];    /* ...and their skeletons' joint counts */
+extern volatile LONG g_hands_skin_tid, g_hands_skin_tid_other;  /* the skin hook's thread, and any second one */
 void *hands_alex_pose(void);
 
 void hands_rigid_inverse(Mat4 *out, const Mat4 *M);
+/* the controller's grip frame (rows +X, +Y, forward, point; model space) -> the Wrist joint matrix for that hand */
+void hands_wrist_from_grip(Mat4 *out, const Mat4 *K, int right, float back_m, float palm_m);
 int hands_apply_to_pose(void *pose, const HandGoal *left, const HandGoal *right, const int jL[4], const int jR[4]);
 void hands_set_goals(void *alexPose, const HandGoal *left, const HandGoal *right);   /* NULL pose = off */
 int hands_install(void);                                   /* the skin hook; 1 = patched */
