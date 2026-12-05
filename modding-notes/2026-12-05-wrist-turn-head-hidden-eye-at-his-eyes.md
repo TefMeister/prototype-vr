@@ -19,7 +19,8 @@ built-in connector. Builds b008-b010. Every "seen" below is `[verified-live 2026
 
 - Attack (one click): the hands stay on the controllers, the attack's arm swing is not shown. The view swings with the
   fight (the chase camera turns), which will need the decoupled-turn treatment for comfort.
-- Running (W held): hands stay in front; fine in stills. Bob not judged (needs a recording or the headset).
+- Running: NOT tested. The hold command was given a wrong option and never held W (found later the same day, on Mad
+  Max), so the "running" pictures were Alex standing.
 - Climbing: not tried (no wall at the save spot; needs a walk).
 
 ## 3. Threads (the reader's tearing question)
