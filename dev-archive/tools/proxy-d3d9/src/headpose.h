@@ -21,4 +21,6 @@ void headpose_set_pose(const HeadPose *h);
 int headpose_scene_camera(float out[16]);
 void headpose_describe(char *out, size_t room);
 
+extern int g_xr_level;   /* 1 = the game camera's pitch and roll are taken out under the headset */
+
 #endif

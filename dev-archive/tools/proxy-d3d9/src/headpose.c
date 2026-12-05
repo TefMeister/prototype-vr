@@ -29,6 +29,7 @@
 #include "headpose.h"
 #include "headpose_math.h"
 #include "headpose_markers.h"
+#include "xr_picture.h"
 #include "headpose_xr.h"
 #include "firstperson.h"
 #include "hands.h"
@@ -46,6 +47,7 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 #define OFF_CAM_NEAR        0x20
 #define OFF_CAM_FAR         0x24
 #define OFF_CAM_HFOV        0x14
+#define OFF_CAM_VFOV        0x18
 #define OFF_CAM_TO_WORLD    0x90
 #define SCENE_NEAR          0.3f
 #define SCENE_FAR           7500.0f
@@ -158,9 +160,41 @@ static int is_scene_camera(void *cam) {
     return fabsf(n - SCENE_NEAR) < 1e-3f && fabsf(f - SCENE_FAR) < 1.0f;
 }
 
+/* Only the head tilts the view (Tefa's rule, every game): with the headset on, the game camera's own pitch and roll
+ * are taken out under the head. Final head axes = rot * R_C (rows: right, up, forward; R_C = the camera's rows in the
+ * world); wanted = rot * L, L = the camera turned only left/right. So rot' = rot * L * R_C^T. The offset is a
+ * translation in the camera's axes and does not depend on rot, so first person's eye spot is untouched. */
+int g_xr_level = 1;
+static void level_under_head(HeadPose *h, const float *C) {
+    double R[3][3], L[3][3], M[3][3], r2[9];
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) R[i][j] = C[i * 4 + j];
+    double fx = R[2][0], fz = R[2][2], rx = R[0][0], rz = R[0][2];
+    double fn = sqrt(fx * fx + fz * fz), rn = sqrt(rx * rx + rz * rz);
+    if (!h->has_rot || fn < 1e-6 || rn < 1e-6) return;
+    L[0][0] = rx / rn; L[0][1] = 0; L[0][2] = rz / rn;
+    L[1][0] = 0;       L[1][1] = 1; L[1][2] = 0;
+    L[2][0] = fx / fn; L[2][1] = 0; L[2][2] = fz / fn;
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {     /* M = L * R^T */
+        double s = 0;
+        for (int k = 0; k < 3; k++) s += L[i][k] * R[j][k];
+        M[i][j] = s;
+    }
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {     /* rot' = rot * M */
+        double s = 0;
+        for (int k = 0; k < 3; k++) s += h->rot[i * 3 + k] * M[k][j];
+        r2[i * 3 + j] = s;
+    }
+    memcpy(h->rot, r2, sizeof r2);
+}
+
 static void __stdcall hook_set_camera(void *view, void *cam) {
     if ((uintptr_t)__builtin_return_address(0) == g_render_return && view && cam && is_scene_camera(cam)) {
         g_from_xr = headpose_xr_poll(&g_xr_pose);
+        if (g_from_xr) {                               /* the picture for the headset goes with this pose */
+            float q[4], p[3];
+            headpose_xr_raw(q, p);
+            xrpic_note_frame(q, p, *(float *)((char *)cam + OFF_CAM_HFOV), *(float *)((char *)cam + OFF_CAM_VFOV));
+        }
         memcpy(g_last_cam, (char *)cam + OFF_CAM_TO_WORLD, sizeof g_last_cam);
         g_have_cam = 1;
         poll_keys();
@@ -176,6 +210,10 @@ static void __stdcall hook_set_camera(void *view, void *cam) {
                 firstperson_update(C);
                 hands_frame(C);                       /* the controllers -> Alex's wrist goals (hands.c) */
                 eye = *mine; firstperson_apply(&eye); mine = &eye;
+            }
+            if (g_from_xr && g_xr_level) {
+                if (mine != &eye) { eye = *mine; mine = &eye; }
+                level_under_head(&eye, (const float *)((char *)cam + OFF_CAM_TO_WORLD));
             }
             const HeadPose *h = g_target == 0 || g_target == number ? mine : &none;
             float slot[16];

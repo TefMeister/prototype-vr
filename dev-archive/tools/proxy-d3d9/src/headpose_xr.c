@@ -27,6 +27,8 @@
 #include "headpose_xr.h"
 #include "headpose_xr_math.h"
 #include "headpose_xr_hands.h"
+#define XR_PICTURE_XR_SIDE
+#include "xr_picture.h"
 #define JITTERLOG_IMPLEMENTATION
 #include "jitterlog.h"           /* BeG0nE jitter recorder: writes only while the session runs */
 
@@ -51,6 +53,8 @@ enum { XR_OFF = 0, XR_LOADING, XR_RUNNING, XR_FAILED };
 /* ---- State ---------------------------------------------------------------------------------------- */
 static volatile LONG g_stage, g_want, g_recentre_req, g_seq;
 static HeadPose g_pub;                      /* seqlock-published: g_seq odd while being written */
+static float g_pub_q[4], g_pub_p[3];        /* the same instant's raw headset pose (LOCAL), for the picture */
+static float g_poll_q[4] = { 0, 0, 0, 1 }, g_poll_p[3];   /* game thread: the raw pose of the last poll */
 static char g_dir[MAX_PATH];
 static int g_position = 1;
 
@@ -208,6 +212,7 @@ static int create_session(void) {
     rs.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_VIEW;
     if (XR_FAILED(p_xrCreateReferenceSpace(g_xs, &rs, &g_view))) { log_msg("XR: no VIEW space"); return 0; }
     xrh_setup(p_gipa, g_xi, g_xs);               /* the controllers; the head works without them */
+    xrpic_setup(p_gipa, g_xi, g_xs, g_xdev, g_xctx, g_local, ini_int("Picture", 1));   /* the game's picture */
     log_msg("XR: session created; waiting for the runtime to start it");
     return 1;
 }
@@ -240,10 +245,12 @@ static void poll_events(void) {
     }
 }
 
-static void publish(const HeadPose *h) {
+static void publish(const HeadPose *h, const float q[4], const float p[3]) {
     InterlockedIncrement(&g_seq);
     MemoryBarrier();
     g_pub = *h;
+    memcpy(g_pub_q, q, sizeof g_pub_q);
+    memcpy(g_pub_p, p, sizeof g_pub_p);
     MemoryBarrier();
     InterlockedIncrement(&g_seq);
 }
@@ -271,7 +278,7 @@ static void frame(void) {
         if (InterlockedExchange(&g_recentre_req, 0)) hx_request_recentre();
         if (hx_head_from_xr(q, p, g_position && pos_ok, &h))
             log_msg("XR: RECENTRED: heading %.1f deg is now forward", hx_yaw_deg(q));
-        publish(&h);
+        publish(&h, q, p);
         xrh_locate(g_local, fs.predictedDisplayTime);   /* the controllers, after the head: same recentre */
         poses++;
         if (GetTickCount() - last_log >= XR_POSE_LOG_MS) {
@@ -282,7 +289,11 @@ static void frame(void) {
     }
     fei.displayTime = fs.predictedDisplayTime;
     fei.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
-    p_xrEndFrame(g_xs, &fei);
+    {
+        const XrCompositionLayerBaseHeader *layer = NULL;
+        if (xrpic_layer(&layer) && fs.shouldRender) { fei.layerCount = 1; fei.layers = &layer; }
+        p_xrEndFrame(g_xs, &fei);
+    }
     jl_present();
 }
 
@@ -308,6 +319,9 @@ static DWORD WINAPI xr_thread(LPVOID unused) {
 
 /* ---- Game thread ----------------------------------------------------------------------------------- */
 void headpose_xr_recentre(void) { InterlockedExchange(&g_recentre_req, 1); }
+
+/* The raw headset pose (LOCAL) that went with the last successful headpose_xr_poll. */
+void headpose_xr_raw(float q[4], float p[3]) { memcpy(q, g_poll_q, sizeof g_poll_q); memcpy(p, g_poll_p, sizeof g_poll_p); }
 
 /* The switch file appeared: face forward, and start the headset thread the first time. */
 static void switched_on(void) {
@@ -349,6 +363,8 @@ int headpose_xr_poll(HeadPose *out) {
         if (s & 1) continue;
         MemoryBarrier();
         *out = g_pub;
+        memcpy(g_poll_q, g_pub_q, sizeof g_poll_q);
+        memcpy(g_poll_p, g_pub_p, sizeof g_poll_p);
         MemoryBarrier();
         if (g_seq == s) return 1;
     }

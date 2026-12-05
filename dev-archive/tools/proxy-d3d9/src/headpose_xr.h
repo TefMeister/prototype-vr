@@ -11,4 +11,7 @@ int headpose_xr_poll(HeadPose *out);
 /* Any thread: the next headset pose becomes "straight ahead". */
 void headpose_xr_recentre(void);
 
+/* The raw headset pose (LOCAL) that went with the last successful headpose_xr_poll. */
+void headpose_xr_raw(float q[4], float p[3]);
+
 #endif

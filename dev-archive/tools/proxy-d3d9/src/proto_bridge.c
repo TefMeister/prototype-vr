@@ -24,6 +24,7 @@
 #include "hands_ik.h"
 #include "bridge.h"
 #include "bridge_d3d9.h"
+#include "xr_picture.h"
 #include "ooff.h"
 #include "ooff_cmd.h"
 
@@ -113,10 +114,12 @@ static void cmd_head(int argc, const char **argv, bridge_reply *r, void *ctx) {
 static HRESULT STDMETHODCALLTYPE hooked_present(IDirect3DDevice9 *dev, const RECT *s, const RECT *d, HWND w, const RGNDATA *rg) {
     bridge_frame_mark();
     bridge_d3d9_shot(dev, 0);
+    xrpic_present(dev);                              /* the game's picture for the headset */
     return g_real_present(dev, s, d, w, rg);
 }
 static HRESULT STDMETHODCALLTYPE hooked_reset(IDirect3DDevice9 *dev, D3DPRESENT_PARAMETERS *pp) {
     bridge_d3d9_reset();
+    xrpic_reset();
     return g_real_reset(dev, pp);
 }
 static int patch_slot(void **vtable, int idx, void *mine, void **real) {
@@ -168,6 +171,10 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
     bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
     bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");
+    bridge_var("xr.level", BRIDGE_I32, &g_xr_level, 1, "1 = only the head tilts the view (the game camera's pitch is taken out)");
+    bridge_var("xr.picture", BRIDGE_I32, (void *)&g_xrpic_on, 0, "1 = the game's picture goes to the headset ([vr] Picture)");
+    bridge_var("xr.copies", BRIDGE_I32, (void *)&g_xrpic_copies, 0, "game pictures copied for the headset so far");
+    bridge_var("xr.uploads", BRIDGE_I32, (void *)&g_xrpic_uploads, 0, "pictures sent into the headset swapchain so far");
     bridge_var_fn("hands", get_hands, NULL, NULL, "switch, each controller tracked, its wrist goal in Alex's model space, arms bent so far");
     bridge_cmd("fade", cmd_fade, NULL, BRIDGE_CMD_ON_FRAME, "fade <0..1>: the engine's own SetCameraFade on Alex (0 = hidden, 1 = normal) [test]");
     bridge_cmd("head", cmd_head, NULL, 0, "head <yaw> <pitch> <x> <y> <z> | head off: a head pose in camera axes (deg, m)");
