@@ -23,6 +23,7 @@ typedef BOOL (WINAPI *CursorPosFn)(LPPOINT);
 typedef BOOL (WINAPI *SetCursorFn)(int, int);
 typedef BOOL (WINAPI *ClipFn)(const RECT *);
 typedef DWORD (WINAPI *XGetStateFn)(DWORD, void *);
+typedef DWORD (WINAPI *XGetCapsFn)(DWORD, DWORD, void *);
 
 static HwndFn r_getfg, r_getactive, r_getfocus;
 static KeyFn r_async, r_keystate;
@@ -34,6 +35,7 @@ static CursorPosFn r_getpos;
 static SetCursorFn r_setpos;
 static ClipFn r_clip;
 static XGetStateFn r_xget;
+static XGetCapsFn r_xcaps;
 
 /* ---- state ---------------------------------------------------------------------------------------------------- */
 static ooff_config g_cfg;
@@ -204,7 +206,9 @@ typedef struct { DWORD dwPacketNumber; xpad Gamepad; } xstate;
 static DWORD WINAPI h_xget(DWORD user, void *out) {
     DWORD r = r_xget(user, out);
     InterlockedIncrement(&g_st.pad_reads);
-    if (!g_pad_live || user != 0 || !out) return r;
+    /* 2026-12-05: with xinput on, the virtual pad is plugged in from the start, not only after the first pad
+       command: Prototype looks for a pad once and never again (it read the pad 0 times, 2026-12-03) */
+    if (!(g_pad_live || g_cfg.xinput) || user != 0 || !out) return r;
     xstate *s = (xstate *)out;
     if (r != 0) { memset(s, 0, sizeof *s); r = 0; }        /* no real pad: the virtual one is the pad */
     s->Gamepad.wButtons |= g_pad.buttons;
@@ -214,6 +218,21 @@ static DWORD WINAPI h_xget(DWORD user, void *out) {
     if (g_pad.rx || g_pad.ry) { s->Gamepad.sThumbRX = g_pad.rx; s->Gamepad.sThumbRY = g_pad.ry; }
     s->dwPacketNumber += (DWORD)g_pad_packet;
     return r;
+}
+
+/* XInputGetCapabilities: a game that asks whether pad 0 is there is told a standard gamepad is (2026-12-05;
+   Prototype asked, got 'not connected' and never read the pad). A real pad's own answer is kept. */
+typedef struct { BYTE Type, SubType; WORD Flags; xpad Gamepad; struct { WORD l, r; } Vibration; } xcaps;
+static DWORD WINAPI h_xcaps(DWORD user, DWORD flags, void *out) {
+    DWORD r = r_xcaps ? r_xcaps(user, flags, out) : 1167u;   /* ERROR_DEVICE_NOT_CONNECTED */
+    if (r == 0 || user != 0 || !out || !(g_pad_live || g_cfg.xinput)) return r;
+    xcaps *c = (xcaps *)out;
+    memset(c, 0, sizeof *c);
+    c->Type = 1; c->SubType = 1;                              /* XINPUT_DEVTYPE_GAMEPAD, _SUBTYPE_GAMEPAD */
+    c->Gamepad.wButtons = 0xF3FF; c->Gamepad.bLeftTrigger = c->Gamepad.bRightTrigger = 255;
+    c->Gamepad.sThumbLX = c->Gamepad.sThumbLY = c->Gamepad.sThumbRX = c->Gamepad.sThumbRY = (SHORT)0xFFC0;
+    c->Vibration.l = c->Vibration.r = 0xFFFF;
+    return 0;
 }
 
 /* ---- the window ---------------------------------------------------------------------------------------------- */
@@ -302,7 +321,10 @@ static int hook_one(HMODULE mod) {
         HOOK("user32.dll", 0, "GetRawInputData", h_rawdata, *(void **)&r_rawdata);
         HOOK("user32.dll", 0, "RegisterRawInputDevices", h_regraw, *(void **)&r_regraw);
     }
-    if (g_cfg.xinput) { HOOK("xinput", 1, "XInputGetState", h_xget, *(void **)&r_xget); }
+    if (g_cfg.xinput) {
+        HOOK("xinput", 1, "XInputGetState", h_xget, *(void **)&r_xget);
+        HOOK("xinput", 1, "XInputGetCapabilities", h_xcaps, *(void **)&r_xcaps);
+    }
 #undef HOOK
     return n;
 }
