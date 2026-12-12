@@ -1,6 +1,8 @@
 # Research index
 
-**Last `/gr` pass: 2026-11-14 (check-ins beside the Keeper's sweep of the same day) — CHECK-IN.** Inbox empty; one search found no Prototype VR mod. Nothing new.
+**Last `/gr` pass: 2026-12-12 — CHECK-IN.** Inbox empty; still no Prototype VR or first-person mod by anyone else. For the stereo step: the HeliX 3D Vision page and its comments read in full (the 09-17 next step): a short list of what broke in stereo (2D markers, thermal vision drawn without depth, trees). One topic.
+
+_Previous: **Last `/gr` pass: 2026-11-14 (check-ins beside the Keeper's sweep of the same day) — CHECK-IN.** Inbox empty; one search found no Prototype VR mod. Nothing new._
 
 _Previous: **Last `/gr` pass: 2026-11-07 (estate sweep) — CHECK-IN.** Inbox empty; one combined search found no Prototype VR mod by anyone else; the board rows are ours to run. Nothing new._
 
@@ -24,4 +26,5 @@ write-up in `topics/`. Status tags:
 
 | Date | Topic | Status | Why it matters |
 | --- | --- | --- | --- |
+| 2026-12-12 | [What broke in stereo when Prototype ran under 3D Vision: a checklist for our stereo step](topics/2026-12-12-what-broke-in-stereo-under-3d-vision-a-checklist-for-our-stereo-step.md) | 🆕 | HUD, markers and map at screen depth; thermal / infected vision drawn in 2D with no depth (stays double); trees from one shader; no complaints about shadows or water |
 | 2026-09-17 | [Prototype has a HeliX 3D Vision fix, and PrototypeFix lets loose files override the RCF archives](topics/2026-09-17-helix-fix-and-prototypefix-loose-files.md) | 🆕 | A stereo reference for the c0 camera work, and a no-unpack route for shader experiments |
