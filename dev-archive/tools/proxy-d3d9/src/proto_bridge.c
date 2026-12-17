@@ -169,6 +169,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.anchor", BRIDGE_I32, &g_fp_anchor, 1, "first-person eye from: 0 a fixed point, 1 Alex + eye height, 2 his eye joints");
     bridge_var("fp.used", BRIDGE_I32, &g_fp_used, 0, "the anchor actually used this frame (falls back to 0 when Alex cannot be read)");
     bridge_var("fp.forward", BRIDGE_F32, &g_fp_forward, 1, "first-person eye nudge: metres forward (camera axes)");
+    bridge_var("fp.eyeheight", BRIDGE_F32, &g_fp_eye_height, 1, "first-person eye height above Alex's hips, metres: 0.45 his shoulders (default), 0.67 his eyes");
     bridge_var("fp.up", BRIDGE_F32, &g_fp_up, 1, "first-person eye nudge: metres up (camera axes)");
     bridge_var("fp.side", BRIDGE_F32, &g_fp_side, 1, "first-person eye nudge: metres right (camera axes)");
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
@@ -176,6 +177,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
     bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
     bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");
+    bridge_var("xr.scale", BRIDGE_F32, &g_xr_scale, 1, "world scale: head and hand movement divided by it (1 one to one, 1.5 the world feels bigger)");
     bridge_var("xr.level", BRIDGE_I32, &g_xr_level, 1, "1 = only the head tilts the view (the game camera's pitch is taken out)");
     bridge_var("xr.picture", BRIDGE_I32, (void *)&g_xrpic_on, 0, "1 = the game's picture goes to the headset ([vr] Picture)");
     bridge_var("xr.copies", BRIDGE_I32, (void *)&g_xrpic_copies, 0, "game pictures copied for the headset so far");

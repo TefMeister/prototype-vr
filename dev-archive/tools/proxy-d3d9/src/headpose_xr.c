@@ -18,6 +18,7 @@
 #include <d3d11.h>
 #include <dxgi.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #define XR_USE_PLATFORM_WIN32
 #define XR_USE_GRAPHICS_API_D3D11
@@ -25,6 +26,7 @@
 #include <openxr/openxr_platform.h>
 
 #include "headpose_xr.h"
+#include "headpose.h"
 #include "headpose_xr_math.h"
 #include "headpose_xr_hands.h"
 #define XR_PICTURE_XR_SIDE
@@ -36,7 +38,7 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 
 /* ---- Settings ------------------------------------------------------------------------------------- */
 #define XR_SWITCH_FILE     "prototype_headset.txt"    /* present = the headset drives the head pose      */
-#define XR_INI             "prototype_vr.ini"         /* [vr] RuntimeJson, LoaderPath, Position, AllowOldCppRuntime */
+#define XR_INI             "prototype_vr.ini"         /* [vr] RuntimeJson, LoaderPath, Position, WorldScale, AllowOldCppRuntime */
 #define XR_INI_SECTION     "vr"
 #define XR_LOADER_NAME     "openxr_loader.dll"        /* default: next to the exe (32-bit)               */
 #define XR_APP_NAME        "prototype-vr"
@@ -308,6 +310,15 @@ static void frame(void) {
 static DWORD WINAPI xr_thread(LPVOID unused) {
     (void)unused;
     g_position = ini_int("Position", 1) != 0;
+    {
+        char ws[32];
+        if (ini_str("WorldScale", ws, sizeof ws)) {
+            float v = (float)atof(ws);
+            if (v >= 0.25f && v <= 4.0f) g_xr_scale = v;
+            else log_msg("XR: [vr] WorldScale=%s is outside 0.25-4, kept %.2f", ws, g_xr_scale);
+        }
+        log_msg("XR: world scale %.2f (head and hand movement divided by it; [vr] WorldScale, xr.scale live)", g_xr_scale);
+    }
     jl_init("prototype-vr", "openxr");
     log_msg("XR: headset thread started; head movement %s", g_position ? "moves the camera" : "ignored (turning only)");
     if (!start_runtime() || !make_device() || !create_session()) {

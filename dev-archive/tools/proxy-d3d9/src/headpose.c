@@ -106,14 +106,34 @@ static void log_pose(const char *why) {
             g_writes, g_skipped);
 }
 
-/* HeadPoseSource for headpose_markers.c: the pose the scene View is getting, if any. */
+/* HeadPoseSource for headpose_markers.c: EXACTLY the pose the scene View got last frame (levelled, scaled, at the
+ * first-person eye). 2026-12-17 (Tefa: "the world dissapears around me with just head movement"): until b016 this
+ * rebuilt the pose without the levelling (xr.level), so culling looked along the game camera's own pitch while the
+ * picture looked where the head looks, and things the head looked at were culled. Now the hook publishes the pose it
+ * wrote and culling reads that one (two slots, so another thread never reads a half-written pose). */
+static HeadPose g_used[2];
+static volatile LONG g_used_idx = -1;
+static void publish_used(const HeadPose *h) {
+    if (!h) { InterlockedExchange(&g_used_idx, -1); return; }
+    LONG next = g_used_idx == 0 ? 1 : 0;
+    g_used[next] = *h;
+    InterlockedExchange(&g_used_idx, next);
+}
 static int current_pose(HeadPose *h) {
-    static const HeadPose none;
-    if (!g_from_xr && !g_active && !g_fp_on) return 0;
-    *h = g_from_xr ? g_xr_pose : g_active ? g_pose : none;
-    if (g_fp_on) firstperson_apply(h);
+    LONG i = g_used_idx;
+    if (i < 0) return 0;
+    *h = g_used[i];
     return 1;
 }
+
+/* World scale (2026-12-17, Tefa: "prototype really needs a setting for the world scale"): tracked head and hand
+ * movement is divided by it before it reaches the game. 1 = one to one; 1.5 = the world feels half as big again
+ * (a step of the head moves the view less); 0.75 = smaller. [vr] WorldScale in prototype_vr.ini, xr.scale live. */
+float g_xr_scale = 1.0f;
+#define XR_SCALE_MIN 0.25f
+#define XR_SCALE_MAX 4.0f
+static double g_lvl[9];                 /* this frame: tracking axes -> camera axes (identity unless levelling) */
+static int    g_lvl_on;
 
 static void poll_keys(void) {
     static DWORD last;
@@ -165,12 +185,17 @@ static int is_scene_camera(void *cam) {
  * world); wanted = rot * L, L = the camera turned only left/right. So rot' = rot * L * R_C^T. The offset is a
  * translation in the camera's axes and does not depend on rot, so first person's eye spot is untouched. */
 int g_xr_level = 1;
-static void level_under_head(HeadPose *h, const float *C) {
-    double R[3][3], L[3][3], M[3][3], r2[9];
+/* 2026-12-17: the levelling now also turns the tracked MOVEMENT (head offset, controller positions and turns), not
+ * only the head's turn: the tracker's axes are level, so a lean forward used to go along the game camera's tilted
+ * forward (down into the street when the chase camera looked down), and the hands sat turned by that pitch.
+ * level_frame works out M once a frame; tracked_to_cam applies it with the world scale. */
+static void level_frame(const float *C) {
+    double R[3][3], L[3][3], M[3][3];
+    g_lvl_on = 0;
     for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) R[i][j] = C[i * 4 + j];
     double fx = R[2][0], fz = R[2][2], rx = R[0][0], rz = R[0][2];
     double fn = sqrt(fx * fx + fz * fz), rn = sqrt(rx * rx + rz * rz);
-    if (!h->has_rot || fn < 1e-6 || rn < 1e-6) return;
+    if (fn < 1e-6 || rn < 1e-6) return;
     L[0][0] = rx / rn; L[0][1] = 0; L[0][2] = rz / rn;
     L[1][0] = 0;       L[1][1] = 1; L[1][2] = 0;
     L[2][0] = fx / fn; L[2][1] = 0; L[2][2] = fz / fn;
@@ -179,12 +204,28 @@ static void level_under_head(HeadPose *h, const float *C) {
         for (int k = 0; k < 3; k++) s += L[i][k] * R[j][k];
         M[i][j] = s;
     }
-    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {     /* rot' = rot * M */
-        double s = 0;
-        for (int k = 0; k < 3; k++) s += h->rot[i * 3 + k] * M[k][j];
-        r2[i * 3 + j] = s;
+    for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) g_lvl[i * 3 + j] = M[i][j];
+    g_lvl_on = 1;
+}
+
+/* A tracked pose (head or controller, tracking axes, metres) -> camera axes: movement divided by the world scale,
+ * then turned by this frame's levelling (rot' = rot * M, d' = d * M). */
+void headpose_tracked_to_cam(HeadPose *h) {
+    double s = g_xr_scale;
+    if (!(s >= XR_SCALE_MIN && s <= XR_SCALE_MAX)) s = 1.0;
+    double d[3] = { h->x_m / s, h->y_m / s, h->z_m / s };
+    if (g_lvl_on) {
+        const double *M = g_lvl;
+        double r2[9], d2[3];
+        for (int j = 0; j < 3; j++) d2[j] = d[0] * M[j] + d[1] * M[3 + j] + d[2] * M[6 + j];
+        if (h->has_rot) {
+            for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++)
+                r2[i * 3 + j] = h->rot[i * 3] * M[j] + h->rot[i * 3 + 1] * M[3 + j] + h->rot[i * 3 + 2] * M[6 + j];
+            memcpy(h->rot, r2, sizeof r2);
+        }
+        memcpy(d, d2, sizeof d);
     }
-    memcpy(h->rot, r2, sizeof r2);
+    h->x_m = d[0]; h->y_m = d[1]; h->z_m = d[2];
 }
 
 static void __stdcall hook_set_camera(void *view, void *cam) {
@@ -200,32 +241,33 @@ static void __stdcall hook_set_camera(void *view, void *cam) {
         poll_keys();
         int number = view_number(view, cam);
         int fp = firstperson_on();
+        const float *C = (const float *)((char *)cam + OFF_CAM_TO_WORLD);
+        if (g_from_xr && g_xr_level) level_frame(C); else g_lvl_on = 0;
         if (!fp) hands_frame(NULL);                   /* hands need first person: this clears them */
         if (g_active || g_from_xr || fp) {
             static const HeadPose none;
-            HeadPose eye;
-            const HeadPose *mine = g_from_xr ? &g_xr_pose : g_active ? &g_pose : &none;
+            HeadPose eye = g_from_xr ? g_xr_pose : g_active ? g_pose : none;
+            if (g_from_xr) headpose_tracked_to_cam(&eye);   /* world scale + levelling (turn AND movement) */
             if (fp) {
-                const float *C = (const float *)((char *)cam + OFF_CAM_TO_WORLD);
                 firstperson_update(C);
                 hands_frame(C);                       /* the controllers -> Alex's wrist goals (hands.c) */
-                eye = *mine; firstperson_apply(&eye); mine = &eye;
+                firstperson_apply(&eye);
             }
-            if (g_from_xr && g_xr_level) {
-                if (mine != &eye) { eye = *mine; mine = &eye; }
-                level_under_head(&eye, (const float *)((char *)cam + OFF_CAM_TO_WORLD));
-            }
-            const HeadPose *h = g_target == 0 || g_target == number ? mine : &none;
+            const HeadPose *h = g_target == 0 || g_target == number ? &eye : &none;
             float slot[16];
-            if (headpose_slot((const float *)((char *)cam + OFF_CAM_TO_WORLD), h, slot)) {
+            if (headpose_slot(C, h, slot)) {
                 memcpy((char *)view + OFF_VIEW_POSE, slot, sizeof slot);
+                publish_used(h);                      /* culling and markers use this very pose */
                 g_writes++;
-                if (g_from_xr && h == mine)     /* jitter recorder: the camera just took the headset pose */
+                if (g_from_xr && h == &eye)     /* jitter recorder: the camera just took the headset pose */
                     jl_camera_ypr((float)(atan2(h->rot[6], h->rot[8]) * 57.29578), (float)(asin(h->rot[7]) * 57.29578),
                                   (float)(atan2(-h->rot[3], h->rot[4]) * 57.29578), (float)h->x_m, (float)h->y_m, (float)h->z_m);
             } else {
+                publish_used(NULL);
                 g_skipped++;
             }
+        } else {
+            publish_used(NULL);
         }
     }
     g_trampoline(view, cam);

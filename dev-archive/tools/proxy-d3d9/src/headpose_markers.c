@@ -24,6 +24,19 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 /* ---- Settings ------------------------------------------------------------------------------------- */
 #define VA_CAM_WORLD_TO_SCREEN  0x106dcf50u
 #define VA_CAM_SPHERE_VISIBLE   0x106dcd70u
+/* 2026-12-17 (reader + checked by disassembly): the WORLD's culling does not go through SphereVisible. The scene
+ * visibility query (0x10754d50, started from ViewPass::Render and the shadow pass), the lighting/ambient scenes
+ * (0x10726e50) and the ambient spawner (0x1040dcc0) build six world planes with Camera::GetWorldPlane:
+ *   0x106dcc00  thiscall(Camera*) (int flag, Plane *out), ret 8:
+ *               0x106dca40(flag, out) [ecx = cam]  -> the plane in camera space
+ *               0x107d8e10(cam + 0x90) [ecx = out] -> moved into the world by the game camera's camera->world
+ * It never reads the View, so culling stayed with the game camera while the picture followed the head (Tefa,
+ * 2026-12-17: "the world dissapears around me with just head movement"). The hook does the same two calls with the
+ * head-posed camera->world, H x C (exactly what View::SetupCamera draws with: cam+0x90 x View+0x2c). */
+#define VA_CAM_GET_WORLD_PLANE  0x106dcc00u
+#define VA_CAM_PLANE_LOCAL      0x106dca40u
+#define VA_PLANE_TRANSFORM      0x107d8e10u
+#define PLANE_PATCH_LEN         8       /* two whole instructions: 8B 54 24 08 | 8B 44 24 04 */
 #define OFF_CAM_NEAR            0x20
 #define OFF_CAM_FAR             0x24
 #define OFF_CAM_TO_WORLD        0x90
@@ -34,6 +47,7 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 #define OPCODE_NOP              0x90
 #define JMP_LEN                 5
 static const uint8_t MARKER_PROLOGUE[MARKER_PATCH_LEN] = {0x83, 0xEC, 0x0C, 0x56, 0x8B, 0xF1};
+static const uint8_t PLANE_PROLOGUE[PLANE_PATCH_LEN] = {0x8B, 0x54, 0x24, 0x08, 0x8B, 0x44, 0x24, 0x04};
 
 /* ---- maths ---------------------------------------------------------------------------------------- */
 int headpose_marker_matrix(const float cam_to_world[16], const HeadPose *h, double out[16]) {
@@ -124,6 +138,60 @@ static void *install_one(uint8_t *target, const void *hook, const char *name) {
     return tramp;
 }
 
+/* camera->world of the head-posed view: H x C (row vectors). 0 = no pose. */
+int headpose_culling_camera(const float cam_to_world[16], const HeadPose *h, float out[16]) {
+    double c[16], hm[16], m[16];
+    for (int i = 0; i < 16; i++) c[i] = cam_to_world[i];
+    headpose_matrix(h, hm);
+    headpose_mul4(hm, c, m);
+    for (int i = 0; i < 16; i++) out[i] = (float)m[i];
+    return 1;
+}
+
+typedef void (__fastcall *GetWorldPlaneFn)(void *cam, void *edx, int flag, void *out);
+typedef void (__fastcall *PlaneLocalFn)(void *cam, void *edx, int flag, void *out);   /* thiscall, ret 8 */
+typedef void (__fastcall *PlaneTransformFn)(void *plane, void *edx, const float *m);  /* thiscall, ret 4 */
+static GetWorldPlaneFn  g_plane_tramp;
+static PlaneLocalFn     g_plane_local;
+static PlaneTransformFn g_plane_xform;
+static unsigned long    g_adjusted_planes;
+
+static void __fastcall hook_plane(void *cam, void *edx, int flag, void *out) {
+    HeadPose h;
+    if (g_enabled && cam && out && g_source && is_scene_camera(cam) && g_source(&h)) {
+        float m[16];
+        headpose_culling_camera((const float *)((const char *)cam + OFF_CAM_TO_WORLD), &h, m);
+        g_plane_local(cam, out, flag, out);      /* edx = out, as the original leaves it */
+        g_plane_xform(out, out, m);
+        g_adjusted_planes++;
+        return;
+    }
+    g_plane_tramp(cam, edx, flag, out);
+}
+
+static void *install_plane(uint8_t *target) {
+    if (memcmp(target, PLANE_PROLOGUE, PLANE_PATCH_LEN) != 0) {
+        log_msg("HEADPOSE culling: REFUSING GetWorldPlane at %p - unexpected first bytes %02X %02X %02X %02X", target,
+                target[0], target[1], target[2], target[3]);
+        return NULL;
+    }
+    uint8_t *tramp = VirtualAlloc(NULL, 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (!tramp) return NULL;
+    memcpy(tramp, target, PLANE_PATCH_LEN);
+    tramp[PLANE_PATCH_LEN] = OPCODE_JMP_REL32;
+    int32_t back = (int32_t)((uintptr_t)(target + PLANE_PATCH_LEN) - ((uintptr_t)tramp + PLANE_PATCH_LEN + JMP_LEN));
+    memcpy(tramp + PLANE_PATCH_LEN + 1, &back, 4);
+    DWORD old;
+    if (!VirtualProtect(target, PLANE_PATCH_LEN, PAGE_EXECUTE_READWRITE, &old)) return NULL;
+    int32_t rel = (int32_t)((uintptr_t)hook_plane - ((uintptr_t)target + JMP_LEN));
+    target[0] = OPCODE_JMP_REL32;
+    memcpy(target + 1, &rel, 4);
+    memset(target + JMP_LEN, OPCODE_NOP, PLANE_PATCH_LEN - JMP_LEN);
+    VirtualProtect(target, PLANE_PATCH_LEN, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), target, PLANE_PATCH_LEN);
+    return tramp;
+}
+
 int headpose_markers_install(uintptr_t delta, HeadPoseSource source) {
     int n = 0;
     g_source = source;
@@ -131,12 +199,16 @@ int headpose_markers_install(uintptr_t delta, HeadPoseSource source) {
                                                     "WorldToScreen"))) n++;
     if ((g_vis_tramp = (SphereVisibleFn)install_one((uint8_t *)(VA_CAM_SPHERE_VISIBLE + delta), (const void *)hook_vis,
                                                     "SphereVisible"))) n++;
-    log_msg("HEADPOSE markers: %d of 2 hooks in (WorldToScreen, SphereVisible). Numpad . switches them off/on.", n);
+    g_plane_local = (PlaneLocalFn)(VA_CAM_PLANE_LOCAL + delta);
+    g_plane_xform = (PlaneTransformFn)(VA_PLANE_TRANSFORM + delta);
+    if ((g_plane_tramp = (GetWorldPlaneFn)install_plane((uint8_t *)(VA_CAM_GET_WORLD_PLANE + delta)))) n++;
+    log_msg("HEADPOSE markers: %d of 3 hooks in (WorldToScreen, SphereVisible, GetWorldPlane = the world's culling). "
+            "Numpad . switches them off/on.", n);
     return n;
 }
 
 void headpose_markers_toggle(void) {
     g_enabled = !g_enabled;
-    log_msg("HEADPOSE markers: %s (so far %lu marker points and %lu culling tests moved to the head)",
-            g_enabled ? "ON" : "OFF", g_adjusted_w2s, g_adjusted_vis);
+    log_msg("HEADPOSE markers: %s (so far %lu marker points, %lu culling tests and %lu culling planes moved to the head)",
+            g_enabled ? "ON" : "OFF", g_adjusted_w2s, g_adjusted_vis, g_adjusted_planes);
 }

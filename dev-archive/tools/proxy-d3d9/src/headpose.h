@@ -22,5 +22,10 @@ int headpose_scene_camera(float out[16]);
 void headpose_describe(char *out, size_t room);
 
 extern int g_xr_level;   /* 1 = the game camera's pitch and roll are taken out under the headset */
+extern float g_xr_scale; /* world scale: tracked movement is divided by it ([vr] WorldScale, xr.scale; 1 = one to one) */
+
+/* A tracked pose (head or controller, tracking axes) -> camera axes: movement / world scale, then this frame's
+ * levelling. Game thread, inside the scene-camera hook (hands.c uses it for the controllers). */
+void headpose_tracked_to_cam(HeadPose *h);
 
 #endif

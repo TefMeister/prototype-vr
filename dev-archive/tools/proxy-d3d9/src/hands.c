@@ -19,6 +19,7 @@
 #include "headpose_xr_hands.h"
 #include "firstperson.h"
 #include "fp_anchor.h"
+#include "headpose.h"
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
 
@@ -86,6 +87,7 @@ void hands_frame(const float C[16]) {
         for (int h = 0; h < 2; h++) {
             g_hands_valid[h] = v[h];
             if (!v[h]) continue;
+            headpose_tracked_to_cam(&hp[h]);   /* world scale + levelling, as the head (2026-12-17) */
             float cam[3] = { eye[0] + (float)hp[h].x_m, eye[1] + (float)hp[h].y_m, eye[2] + (float)hp[h].z_m }, w[3];
             Mat4 K;                                              /* the grip frame in Alex's model space */
             memset(&K, 0, sizeof K);

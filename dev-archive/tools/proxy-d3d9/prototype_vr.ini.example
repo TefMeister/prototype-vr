@@ -4,3 +4,7 @@
 RuntimeJson=D:\claude video game stuff\tools\OpenXR-Simulator\openxr_simulator-32.json
 ; 1 = head movement moves the camera, 0 = turning only
 Position=1
+; first-person eye height, metres above Alex's hips: 0.45 = his shoulders (default), 0.67 = his eyes
+EyeHeight=0.45
+; world scale: head and hand movement divided by it. 1 = one to one; 1.5 = the world feels bigger; 0.75 = smaller
+WorldScale=1.0

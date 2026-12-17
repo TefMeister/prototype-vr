@@ -5,7 +5,7 @@
  * View (headpose.c), so the eye sits at Alex's head and any head turn (keys or headset) turns about it.
  *
  * Where the eye point comes from (fp.anchor, changeable live through the connector):
- *   1 ROOT (default): where his eyes are when he stands, fixed to his body: Alex's world position (fp_anchor.c, the
+ *   1 ROOT (default): his shoulders (since 2026-12-17; fp.eyeheight / [vr] EyeHeight), before that where his eyes are when he stands, fixed to his body: Alex's world position (fp_anchor.c, the
  *     reader's chain) + FP_EYE_HEIGHT_M up and FP_EYE_FWD_M forward along his own axes. Steady: it follows Alex, not
  *     his animated head, which is what a headset wearer wants. 2026-12-05: his world position is at his HIPS (his
  *     pose's joints are measured from Character_Root: the root joints read 0 live, the head 0.55 m up), so the eyes
@@ -18,6 +18,7 @@
  * Anything that cannot be read falls back to FIXED for that frame. fp.forward / fp.up / fp.side then nudge the eye
  * (camera axes, metres) on top of the anchor in modes 1 and 2. */
 #include <windows.h>
+#include <stdlib.h>
 #include "firstperson.h"
 #include "fp_anchor.h"
 
@@ -25,12 +26,20 @@
 #define FP_SWITCH_FILE   "prototype_firstperson.txt"
 #define FP_FIXED_UP_M    0.40f      /* mode FIXED: above the chase camera's line, camera axes                */
 #define FP_FIXED_FWD_M   3.85f      /* mode FIXED: in front of it                                            */
-#define FP_EYE_HEIGHT_M  0.671f     /* mode ROOT: his eyes above his world position (= his hips), alex.p3d rest */
+#define FP_EYE_HEIGHT_M  0.671f     /* his eyes above his world position (= his hips), alex.p3d rest            */
+#define FP_SHOULDER_M    0.450f     /* his shoulders above it (rest Shoulder_L/R y 1.517 - Character_Root 1.067) */
 #define FP_EYE_FWD_M     0.114f     /* mode ROOT: his eyes in front of it (rest z -0.094 vs Character_Root +0.020) */
+#define FP_HEIGHT_MIN_M  0.0f       /* [vr] EyeHeight is refused outside this range (metres above his hips)       */
+#define FP_HEIGHT_MAX_M  1.2f
+#define FP_INI           "prototype_vr.ini"
 #define FP_POLL_MS       500u
 enum { FP_FIXED = 0, FP_ROOT = 1, FP_EYES = 2 };
 
 float g_fp_up, g_fp_forward, g_fp_side;          /* nudges, camera axes, metres */
+/* 2026-12-17, Tefa: "camera lowered to Alex shoulders": mode ROOT puts the eye at his SHOULDER height by default
+ * (0.45 m above his hips, 0.22 m under his eyes). [vr] EyeHeight in prototype_vr.ini (metres above his hips:
+ * 0.45 shoulders, 0.67 his eyes), fp.eyeheight live. */
+float g_fp_eye_height = FP_SHOULDER_M;
 int g_fp_on, g_fp_anchor = FP_ROOT, g_fp_used = -1;
 static float g_off[3];                            /* this frame's eye point in the camera's axes */
 
@@ -46,6 +55,18 @@ static int switch_there(void) {
     return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
 }
 
+static void read_eye_height(void) {
+    char path[MAX_PATH], buf[32];
+    DWORD n = GetModuleFileNameA(NULL, path, MAX_PATH);
+    while (n && path[n - 1] != '\\') n--;
+    lstrcpynA(path + n, FP_INI, MAX_PATH - (int)n);
+    if (!GetPrivateProfileStringA("vr", "EyeHeight", "", buf, sizeof buf, path) || !buf[0]) return;
+    float v = (float)atof(buf);
+    if (v >= FP_HEIGHT_MIN_M && v <= FP_HEIGHT_MAX_M) g_fp_eye_height = v;
+    else log_msg("FIRSTPERSON: [vr] EyeHeight=%s is outside %.1f-%.1f m, kept %.2f", buf, FP_HEIGHT_MIN_M, FP_HEIGHT_MAX_M,
+                 g_fp_eye_height);
+}
+
 int firstperson_on(void) {
     static DWORD last;
     DWORD now = GetTickCount();
@@ -54,8 +75,10 @@ int firstperson_on(void) {
         int on = switch_there();
         if (on != g_fp_on) {
             g_fp_on = on;
-            log_msg("FIRSTPERSON: %s (anchor %d: 0 fixed, 1 Alex + eye height, 2 his eye joints)",
-                    on ? "ON - prototype_firstperson.txt is there" : "off", g_fp_anchor);
+            if (on) read_eye_height();
+            log_msg("FIRSTPERSON: %s (anchor %d: 0 fixed, 1 Alex + eye height, 2 his eye joints); eye height %.2f m above "
+                    "his hips (0.45 shoulders, 0.67 eyes)", on ? "ON - prototype_firstperson.txt is there" : "off",
+                    g_fp_anchor, g_fp_eye_height);
         }
     }
     return g_fp_on;
@@ -75,7 +98,7 @@ static int eye_world(float e[3]) {
     }
     const float *T = fp_object_transform(go);
     if (!T) return 0;
-    for (int c = 0; c < 3; c++) e[c] = T[12 + c] + FP_EYE_HEIGHT_M * T[4 + c] - FP_EYE_FWD_M * T[8 + c];   /* he faces -Z */
+    for (int c = 0; c < 3; c++) e[c] = T[12 + c] + g_fp_eye_height * T[4 + c] - FP_EYE_FWD_M * T[8 + c];   /* he faces -Z */
     return 1;
 }
 
