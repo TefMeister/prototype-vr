@@ -1,6 +1,8 @@
 # Research index
 
-**Last `/gr` pass: 2026-12-12 — CHECK-IN.** Inbox empty; still no Prototype VR or first-person mod by anyone else. For the stereo step: the HeliX 3D Vision page and its comments read in full (the 09-17 next step): a short list of what broke in stereo (2D markers, thermal vision drawn without depth, trees). One topic.
+**Last `/gr` pass: 2026-12-23 — CHECK-IN.** Inbox empty; watch check only: one web search and one GitHub search found no Prototype VR mod by anyone else. Nothing new for our own work.
+
+_Previous: **Last `/gr` pass: 2026-12-12 — CHECK-IN.** Inbox empty; still no Prototype VR or first-person mod by anyone else. For the stereo step: the HeliX 3D Vision page and its comments read in full (the 09-17 next step): a short list of what broke in stereo (2D markers, thermal vision drawn without depth, trees). One topic._
 
 _Previous: **Last `/gr` pass: 2026-11-14 (check-ins beside the Keeper's sweep of the same day) — CHECK-IN.** Inbox empty; one search found no Prototype VR mod. Nothing new._
 
