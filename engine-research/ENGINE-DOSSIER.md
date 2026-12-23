@@ -5,7 +5,7 @@
 > `dev-archive/` and `modding-notes/` folders; this file is the *distilled current
 > truth*. Update it whenever a fact changes; correct false leads in place.
 
-**Status:** M0, static recon done on both machines (2026-09-13 home, 2026-09-14 dev PC); the game has **not** been launched yet. · **VR-readiness verdict:** promising on shape. All the real code sits in an **unprotected** DLL, and the camera lives in one named class (`proto::CameraManager`) that Lua can reach. Nothing has been run.
+**Status (2026-12-23):** played in a real headset on 2026-12-05 (Quest 3, v0.1.0 published): head tracking, first person, arms on the controllers, one flat picture for both eyes. The camera, Alex's transform, his skeleton, the skin hook and the culling planes are known (the dated sections at the end); the pad reading is known, the Quest-as-a-pad build b020 has not run yet. Sections 4 to 12 were written before the first launch; where they disagree with a dated section, the dated one holds.
 
 ## 1. Identity
 - Game / build / version: Prototype, Steam build. `prototypef.exe` is a small launcher stub; the game code is in `prototypeenginef.dll`. Both are linked 2025-08-14, so this is a recent rebuild, not the 2009 binary `[inferred-static 2026-09-13]`.
@@ -33,7 +33,7 @@
 - DRM (CEG/Denuvo/GOG/none); launch-time-debugger behaviour: The launcher stub carries the Steam DRM wrapper section (`.bind`); the engine DLL itself shows no protection `[inferred-static 2026-09-13]`. Not tested live.
 - Injection vector: **`d3d9.dll` beside `prototypef.exe`**, available in principle — `prototypeenginef.dll` imports `d3d9.dll` -> `Direct3DCreate9` statically, and DLL search order is a property of the **process**, so the exe being a stub changes nothing `[inferred-static 2026-09-14]`. A proxy is built and deployed; **not yet run**.
 - Attach workflow that works: not yet tested.
-- Injection vector that works (proxy DLL name / injector / framework): not yet tested.
+- Injection vector that works: **our `d3d9.dll` beside `prototypef.exe`** `[verified-live 2026-12-05, n=20]`, with our wrapper around the real one.
 
 ## 5. Threading & frame structure
 - Immediate context only, or deferred contexts + command lists?:
@@ -233,7 +233,9 @@ p3dPositionWorldViewProjection = mul( world_view_proj_matrix, position );
 - Frame-capture method; where images land:
 
 ## 11. Dead ends & false leads (save future time)
-- none yet.
+- **"The game looks for a pad once and never again"** `[disproved 2026-12-23, by reading]`: it asks before every read; the 0 reads of 2026-12-03 came from XInputGetCapabilities not being answered.
+- **Writing a joint's model-space matrix alone shows nothing**: the skinner reads only the skinning matrices (see the arms section below).
+- **Culling does not follow the View's extra slot**: the world query builds its planes from the camera alone (see the culling section below).
 
 ## 12. Open risks toward the North Star
 - Nothing blocking seen yet. Because the real code sits in an unprotected DLL, static reading should be straightforward — and 2026-09-14 confirmed that from the PE headers rather than assuming it.
@@ -248,3 +250,40 @@ p3dPositionWorldViewProjection = mul( world_view_proj_matrix, position );
   (`HeadPose.rot`). 20,010 checks against the proven key route and a quaternion route `[verified-numerically 2026-10-12]`;
   the shipped code ran in a 32-bit program against the simulator: 2,270 poses, yaw +30 = forward 30 deg left
   `[measured 2026-10-12, n=1]`. Not run in the game. Note: `modding-notes/2026-10-12-pd-the-headset-feeds-the-head-pose.md`.
+
+## 2026-12-03: Alex, his head and his arms in memory (drained from two reader notes 2026-12-23)
+Full notes: `READER-NOTE.md` in `dev-archive/recon/2026-12-03-first-person-reader/` and `.../2026-12-03-hands-reader/`.
+- **World transform**, every step checked live `[verified-live 2026-12-03, n=1]`: CameraManager `*(0x11263108)` -> +0x1c
+  ChaseCamera -> +0x20 avatar handle -> table `*(0x1128348c)` entry `t + 8*(h & 0xffff)` (valid if u16 at +4 == h >> 16) ->
+  GameObject -> `*(GO+0x1c)` +4 = 4x4, row vectors, row 3 position, y up, metres. The position is at his HIPS
+  `[verified-live 2026-12-05, n=1]`; he faces minus row 2 `[inferred-static 2026-12-03]`.
+- **Skeleton** (67 joints, shared by every human): Neck 36, Head 37, Eye_R 41, Eye_L 42; arms L 15-19, R 43-47
+  (clavicle, shoulder, elbow, forearm twist, wrist) `[measured from file 2026-12-03]`. Upper arm 0.294 m, forearm 0.297 m.
+  Disguises use other skeletons: find joints by name (`Skeleton::FindJoint` 0x106dda60).
+- **Pose**: attribute "pose" (key 0x112834c8); +0xc Skeleton, +0x30 local, +0x34 model-space, +0x38 skinning matrices, 64
+  bytes a joint `[inferred-static 2026-12-03]`.
+- **Arms hook**: the call at 0x107211c0 in `SkinState::Advance`, after all animation and before skinning. Write model-space,
+  recompute the children, then skinning = inverse bind x model-space. Works in the game `[verified-live 2026-12-03, n=1]`;
+  it runs on a second thread too.
+- **Hiding him**: message `engine::SetCameraFade` (vtable 0x10df3f14, id 7, one float) fades a whole object
+  `[inferred-static 2026-12-03]`; we squash the head joints in the skinning matrices instead `[verified-live 2026-12-05, n=1]`.
+- The engine's own two-bone solver is 0x1094a2c0 (nine arguments, the last four not worked out); not used.
+
+## 2026-12-17: every path that culls by the camera (drained from a reader note 2026-12-23)
+Full note: `dev-archive/recon/2026-12-17-culling-reader/READER-NOTE.md`.
+- The world's visibility query (0x10754d50, started by the view pass or the shadow pass, whichever is first) builds six
+  planes with **`Camera::GetWorldPlane` 0x106dcc00** from the game camera and never reads the View
+  `[inferred-static 2026-12-17]`. Hooked with the head-posed camera: the world behind you is drawn again
+  `[verified-live 2026-12-17, n=1]`. The same hook covers the lighting scene and the ambient people and traffic.
+- `Camera::PointVisible` 0x106dd380 (8 callers, all game logic) is NOT hooked: on-screen checks still use the game camera
+  `[inferred-static 2026-12-17]`.
+- The camera's side normals (cam+0x30..0x4c, written by 0x106dc940 with the FOV) feed culling and not the picture: the place
+  to widen culling for a headset wider than 80 degrees `[hypothesis]`.
+
+## 2026-12-23 (`/pd`, no launch): the pad
+- `core::ControllerSystemXInput` 0x10649ec0 asks XInputGetCapabilities, then XInputGetState, for four slots on every update;
+  a pad may come and go at any time `[inferred-static 2026-12-23]`. Imports by number (2 state, 3 rumble, 4 capabilities).
+- Pad button to action: A jump, X attack, B grab, Y special, LB power menu, RB disguises, RT sprint, right stick click default
+  camera, Start pause, Back web of intrigue, D-pad the last four powers `[measured from file 2026-12-23]`; LT targeting
+  `[hypothesis]`. Tables and method: `dev-archive/recon/2026-12-23-pad-reader/`.
+- The keyboard is DirectInput, loaded at run time; nothing of ours feeds it yet (PRO-007).
