@@ -4,6 +4,9 @@
 
 **Download:** [Prototype VR 0.1.0](https://github.com/TefMeister/prototype-vr/releases/tag/v0.1.0), the first build that puts the game in a VR headset: an early, unfinished work in progress (flat picture, head tracking, first person, arms following the controllers). Read the cautions on the release page first.
 
+**Where it stands (2026-12-23):** the download plays in a real headset (Quest 3), with a flat picture and an ordinary
+gamepad. The next build, where the Quest controllers play the game, is made but not tried in the game yet.
+
 | Folder | What lives here |
 | --- | --- |
 | [`dev-archive/`](dev-archive/) | The live mod source, tools, and recon evidence. |
