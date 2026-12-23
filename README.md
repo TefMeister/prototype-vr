@@ -7,6 +7,10 @@
 **Where it stands (2026-12-23):** the download plays in a real headset (Quest 3), with a flat picture and an ordinary
 gamepad. The next build, where the Quest controllers play the game, is made but not tried in the game yet.
 
+<!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
+**Newest (2026-12-23):** Plays in a real headset (Quest 3): head tracking, first person, arms following the controllers; published as 0.1.0 with a flat picture, and the next build, where the Quest controllers play the game, is built.
+<!-- /where it stands -->
+
 | Folder | What lives here |
 | --- | --- |
 | [`dev-archive/`](dev-archive/) | The live mod source, tools, and recon evidence. |
