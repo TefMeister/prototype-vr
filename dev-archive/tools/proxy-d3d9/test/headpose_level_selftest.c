@@ -67,7 +67,7 @@ int main(void) {
             double heading[3] = { sin(yaws[a] / 57.29578), 0, cos(yaws[a] / 57.29578) };
             double right[3] = { cos(yaws[a] / 57.29578), 0, -sin(yaws[a] / 57.29578) };
             g_xr_scale = 1.0f;
-            level_frame(C);
+            level_frame(C, 0.0);
 
             /* 1. a level head: its forward in the world is the heading, its up is world up */
             HeadPose h = ident();

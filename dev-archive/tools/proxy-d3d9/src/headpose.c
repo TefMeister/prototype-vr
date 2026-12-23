@@ -34,6 +34,8 @@
 #include "firstperson.h"
 #include "hands.h"
 #include "hands_ik.h"
+#include "view_yaw.h"
+#include "xr_pad.h"
 #include "jitterlog.h"           /* declarations only; the recorder lives in headpose_xr.c */
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
@@ -74,6 +76,9 @@ static int         g_view_count;
 static unsigned long g_writes, g_skipped;
 static float       g_last_cam[16];      /* the scene camera's camera->world, last frame (for the connector)  */
 static volatile int g_have_cam;
+static double      g_view_off;          /* the held turn, see level_frame                                  */
+
+double headpose_view_off_deg(void) { return g_view_off * 57.29578; }
 
 int headpose_scene_camera(float out[16]) {
     if (!g_have_cam) return 0;
@@ -189,7 +194,10 @@ int g_xr_level = 1;
  * only the head's turn: the tracker's axes are level, so a lean forward used to go along the game camera's tilted
  * forward (down into the street when the chase camera looked down), and the hands sat turned by that pitch.
  * level_frame works out M once a frame; tracked_to_cam applies it with the world scale. */
-static void level_frame(const float *C) {
+/* 2026-12-23, the decoupled turn: `off` turns the levelled axes away from the game camera's heading (view_yaw.c), so
+ * a swing of the game's camera leaves the view, the lean and the hands where they were. */
+static ViewYaw g_view_yaw;
+static void level_frame(const float *C, double off) {
     double R[3][3], L[3][3], M[3][3];
     g_lvl_on = 0;
     for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) R[i][j] = C[i * 4 + j];
@@ -199,6 +207,11 @@ static void level_frame(const float *C) {
     L[0][0] = rx / rn; L[0][1] = 0; L[0][2] = rz / rn;
     L[1][0] = 0;       L[1][1] = 1; L[1][2] = 0;
     L[2][0] = fx / fn; L[2][1] = 0; L[2][2] = fz / fn;
+    for (int i = 0; i < 3; i += 2) {                              /* turn both level axes by `off` */
+        double x = L[i][0], z = L[i][2];
+        L[i][0] = x * cos(off) + z * sin(off);
+        L[i][2] = z * cos(off) - x * sin(off);
+    }
     for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) {     /* M = L * R^T */
         double s = 0;
         for (int k = 0; k < 3; k++) s += L[i][k] * R[j][k];
@@ -242,7 +255,14 @@ static void __stdcall hook_set_camera(void *view, void *cam) {
         int number = view_number(view, cam);
         int fp = firstperson_on();
         const float *C = (const float *)((char *)cam + OFF_CAM_TO_WORLD);
-        if (g_from_xr && g_xr_level) level_frame(C); else g_lvl_on = 0;
+        xrpad_note_scene();
+        /* hold the view against the game's own turns: in first person only (outside, the camera circles Alex and must
+         * keep looking at him), and only for a player on a pad (the mouse and the keys are not seen by us and must keep
+         * turning the view). A frame without a headset pose leaves the held turn alone, or one miss would jump it. */
+        int hold = fp && g_fp_used != 0 && g_xr_level && g_view_hold && xrpad_pad_in_use();
+        if (g_from_xr || !hold) g_view_off = view_yaw_step(&g_view_yaw, C, xrpad_player_turning(), hold);
+        xrpad_set_view_off(g_from_xr ? (float)g_view_off : 0.0f);
+        if (g_from_xr && g_xr_level) level_frame(C, g_view_off); else g_lvl_on = 0;
         if (!fp) hands_frame(NULL);                   /* hands need first person: this clears them */
         if (g_active || g_from_xr || fp) {
             static const HeadPose none;
@@ -260,7 +280,8 @@ static void __stdcall hook_set_camera(void *view, void *cam) {
                 publish_used(h);                      /* culling and markers use this very pose */
                 g_writes++;
                 if (g_from_xr && h == &eye)     /* jitter recorder: the camera just took the headset pose */
-                    jl_camera_ypr((float)(atan2(h->rot[6], h->rot[8]) * 57.29578), (float)(asin(h->rot[7]) * 57.29578),
+                    jl_camera_ypr((float)(remainder(atan2(h->rot[6], h->rot[8]) - g_view_off, 6.283185307179586) *
+                                          57.29578), (float)(asin(h->rot[7]) * 57.29578),   /* less the held turn */
                                   (float)(atan2(-h->rot[3], h->rot[4]) * 57.29578), (float)h->x_m, (float)h->y_m, (float)h->z_m);
             } else {
                 publish_used(NULL);

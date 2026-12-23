@@ -29,6 +29,8 @@
 #include "headpose.h"
 #include "headpose_xr_math.h"
 #include "headpose_xr_hands.h"
+#include "xr_pad.h"
+#include <math.h>
 #define XR_PICTURE_XR_SIDE
 #include "xr_picture.h"
 #define JITTERLOG_IMPLEMENTATION
@@ -44,6 +46,9 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 #define XR_APP_NAME        "prototype-vr"
 #define XR_SWITCH_POLL_MS  250u                       /* how often the game thread looks for the file    */
 #define XR_IDLE_MS         10u                        /* headset thread sleep while the session is not running */
+#ifndef XR_RETRY_MS
+#define XR_RETRY_MS        3000u                      /* headset not connected yet: ask again this often (the test asks faster) */
+#endif
 #define XR_POSE_LOG_MS     1000u                      /* head pose in the log at most this often         */
 #define XR_MIN_CPP_MAJOR   14                         /* runtimes built with VS 2022 17.10+ need 14.40+  */
 #define XR_MIN_CPP_MINOR   40
@@ -160,7 +165,12 @@ static int start_runtime(void) {
         XrSystemGetInfo gi = { XR_TYPE_SYSTEM_GET_INFO };
         XrGraphicsRequirementsD3D11KHR req = { XR_TYPE_GRAPHICS_REQUIREMENTS_D3D11_KHR };
         gi.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
-        r = p_xrGetSystem(g_xi, &gi, &g_xsys);
+        /* "Not available" means not connected YET (OpenXR: the caller may ask again). Until 2026-12-23 one no meant no
+         * headset for the whole run, so the Quest had to be connected before the save loaded. */
+        for (unsigned asked = 1; (r = p_xrGetSystem(g_xi, &gi, &g_xsys)) == XR_ERROR_FORM_FACTOR_UNAVAILABLE; asked++) {
+            if (asked == 1) log_msg("XR: the headset is not connected yet; asking again every %u s - connect it any time", XR_RETRY_MS / 1000);
+            Sleep(XR_RETRY_MS);
+        }
         if (XR_FAILED(r)) { log_msg("XR: no headset system (XrResult %d)", (int)r); return 0; }
         r = p_xrGetD3D11GraphicsRequirementsKHR(g_xi, g_xsys, &req);
         if (XR_FAILED(r)) { log_msg("XR: graphics requirements failed (XrResult %d)", (int)r); return 0; }
@@ -289,7 +299,8 @@ static void frame(void) {
             break;
         }
         publish(&h, q, p);
-        xrh_locate(g_local, fs.predictedDisplayTime);   /* the controllers, after the head: same recentre */
+        xrh_locate(g_local, fs.predictedDisplayTime, (float)atan2(h.rot[6], h.rot[8]));   /* the controllers, after
+                                                         * the head: same recentre; the stick walks by the head */
         poses++;
         if (GetTickCount() - last_log >= XR_POSE_LOG_MS) {
             log_msg("XR: head forward (%.3f %.3f %.3f) in camera axes, offset %+.3f %+.3f %+.3f m | frames %lu, poses %lu",
@@ -318,6 +329,11 @@ static DWORD WINAPI xr_thread(LPVOID unused) {
             else log_msg("XR: [vr] WorldScale=%s is outside 0.25-4, kept %.2f", ws, g_xr_scale);
         }
         log_msg("XR: world scale %.2f (head and hand movement divided by it; [vr] WorldScale, xr.scale live)", g_xr_scale);
+    }
+    {
+        char ini[MAX_PATH];
+        ini_path(ini);
+        xrpad_config(ini);
     }
     jl_init("prototype-vr", "openxr");
     log_msg("XR: headset thread started; head movement %s", g_position ? "moves the camera" : "ignored (turning only)");

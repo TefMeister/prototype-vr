@@ -8,6 +8,7 @@
 #include <openxr/openxr.h>
 #include "headpose_xr_hands.h"
 #include "headpose_xr_math.h"
+#include "headpose_xr_buttons.h"   /* the buttons share this action set (2026-12-23) */
 #include "jitterlog.h"           /* declarations only; the recorder lives in headpose_xr.c */
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
@@ -30,6 +31,21 @@ static int load(PFN_xrGetInstanceProcAddr gipa, const char *name, PFN_xrVoidFunc
     return XR_SUCCEEDED(gipa(g_inst, name, out)) && *out;
 }
 #define XRHLOAD(gipa, name) load(gipa, #name, (PFN_xrVoidFunction *)&p_##name)
+
+/* Suggest the grip poses, and as many of the family's buttons as the runtime takes: all of them, all but the thumb
+ * rest, or none. One unknown path makes a runtime refuse the whole list, and the hands must not go with it. */
+static int suggest(int family, XrPath profile, XrPath left, XrPath right, int buttons) {
+    for (int tier = buttons ? 0 : 2; tier < 3; tier++) {
+        XrActionSuggestedBinding b[2 + XRB_MAX_BINDINGS] = { { g_grip[0], left }, { g_grip[1], right } };
+        int extra = tier < 2 ? xrb_bindings(family, tier == 0, b + 2) : 0;
+        XrInteractionProfileSuggestedBinding sb = { XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING };
+        sb.interactionProfile = profile;
+        sb.countSuggestedBindings = (uint32_t)(2 + extra);
+        sb.suggestedBindings = b;
+        if (XR_SUCCEEDED(p_xrSuggestInteractionProfileBindings(g_inst, &sb))) return 3 - tier;
+    }
+    return 0;
+}
 
 static XrPath path(const char *s) { XrPath p = XR_NULL_PATH; p_xrStringToPath(g_inst, s, &p); return p; }
 
@@ -58,15 +74,11 @@ int xrh_setup(PFN_xrGetInstanceProcAddr gipa, XrInstance inst, XrSession sess) {
         strcpy(ai.localizedActionName, shown[h]);
         if (XR_FAILED(p_xrCreateAction(g_set, &ai, &g_grip[h]))) { log_msg("XR: hands: no grip action - controllers OFF"); return 0; }
     }
-    int bound = 0;
+    int buttons = xrb_create(gipa, inst, g_set), bound = 0, tiers[XRB_FAMILIES] = { 0 };
+    XrPath gl = path("/user/hand/left/input/grip/pose"), gr = path("/user/hand/right/input/grip/pose");
     for (size_t i = 0; i < sizeof profiles / sizeof profiles[0]; ++i) {
-        XrActionSuggestedBinding b[2] = { { g_grip[0], path("/user/hand/left/input/grip/pose") },
-                                          { g_grip[1], path("/user/hand/right/input/grip/pose") } };
-        XrInteractionProfileSuggestedBinding sb = { XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING };
-        sb.interactionProfile = path(profiles[i]);
-        sb.countSuggestedBindings = 2;
-        sb.suggestedBindings = b;
-        bound += XR_SUCCEEDED(p_xrSuggestInteractionProfileBindings(inst, &sb));
+        tiers[i] = suggest((int)i, path(profiles[i]), gl, gr, buttons);
+        bound += tiers[i] != 0;
     }
     XrSessionActionSetsAttachInfo at = { XR_TYPE_SESSION_ACTION_SETS_ATTACH_INFO };
     at.countActionSets = 1;
@@ -81,16 +93,19 @@ int xrh_setup(PFN_xrGetInstanceProcAddr gipa, XrInstance inst, XrSession sess) {
     g_on = 1;
     log_msg("XR: hands: controllers ON (grip poses, %d of %d controller families accepted)", bound,
             (int)(sizeof profiles / sizeof profiles[0]));
+    log_msg("PAD: buttons per family (3 all, 2 no thumb rest, 1 hands only, 0 refused): simple %d, touch %d, index %d, "
+            "vive %d, wmr %d", tiers[XRB_SIMPLE], tiers[XRB_TOUCH], tiers[XRB_INDEX], tiers[XRB_VIVE], tiers[XRB_WMR]);
     return 1;
 }
 
-void xrh_locate(XrSpace local, XrTime t) {
+void xrh_locate(XrSpace local, XrTime t, float head_yaw) {
     if (!g_on) return;
     XrActiveActionSet active = { g_set, XR_NULL_PATH };
     XrActionsSyncInfo si = { XR_TYPE_ACTIONS_SYNC_INFO };
     si.countActiveActionSets = 1;
     si.activeActionSets = &active;
     if (XR_FAILED(p_xrSyncActions(g_sess, &si))) return;      /* not focused yet: nothing to read */
+    xrb_read(g_sess, head_yaw);                               /* buttons and sticks -> xr_pad.c */
     const XrSpaceLocationFlags need = XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_VALID_BIT;
     HeadPose hp[2];
     int ok[2];

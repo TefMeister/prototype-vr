@@ -27,6 +27,7 @@
 #include "xr_picture.h"
 #include "ooff.h"
 #include "ooff_cmd.h"
+#include "xr_pad.h"
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
 
@@ -110,6 +111,27 @@ static void cmd_head(int argc, const char **argv, bridge_reply *r, void *ctx) {
                       h.x_m, h.y_m, h.z_m);
 }
 
+/* quest <ms> <buttons-hex> <lt> <rt> <lgrip> <rgrip> <lx> <ly> <rx> <ry>: a pretend sample of the Quest controllers for
+ * that long, through the same map (bits: 1 A, 2 B, 4 X, 8 Y, 10 menu, 20 / 40 stick clicks, 80 left thumb rest). */
+static void cmd_quest(int argc, const char **argv, bridge_reply *r, void *ctx) {
+    (void)ctx;
+    QuestSample q;
+    memset(&q, 0, sizeof q);
+    if (argc == 2 && !_stricmp(argv[1], "off")) { xrpad_test_sample(NULL, 0); bridge_reply_line(r, "let go"); return; }
+    if (argc != 11) { bridge_reply_err(r, "quest <ms> <buttons-hex> <lt> <rt> <lgrip> <rgrip> <lx> <ly> <rx> <ry> | quest off"); return; }
+    float *f[8] = { &q.lt, &q.rt, &q.lg, &q.rg, &q.lx, &q.ly, &q.rx, &q.ry };
+    q.buttons = (unsigned)strtoul(argv[2], NULL, 16);
+    for (int i = 0; i < 8; i++) *f[i] = (float)atof(argv[3 + i]);
+    xrpad_test_sample(&q, (unsigned)atoi(argv[1]));
+    bridge_reply_line(r, "pretend Quest controllers for %d ms: buttons 0x%02X", atoi(argv[1]), q.buttons);
+}
+static void get_pad(char *out, size_t room, void *ctx) {
+    (void)ctx;
+    _snprintf(out, room, "asked for a pad %ld times, read %ld times, last Quest buttons sent 0x%04lX, a pad in use %d, view held "
+              "%.1f deg away from the game camera", g_xrpad_caps, g_xrpad_reads, g_xrpad_last, xrpad_pad_in_use(),
+              headpose_view_off_deg());
+}
+
 /* ---- the device's Present and Reset ---------------------------------------------------------------------------- */
 static HRESULT STDMETHODCALLTYPE hooked_present(IDirect3DDevice9 *dev, const RECT *s, const RECT *d, HWND w, const RGNDATA *rg) {
     bridge_frame_mark();
@@ -158,6 +180,8 @@ void proto_bridge_install(void *device, HWND wnd) {
     log_msg("BRIDGE: 0ut-0f-f0cus %s on %s (%d hooks): keys and mouse reach the game behind other windows",
             g_ooff ? "installed" : "NOT installed", OOFF_MODULE, g_ooff);
 
+    xrpad_install(GetModuleHandleA(OOFF_MODULE));    /* after 0ut-0f-f0cus: its pad sits under the Quest's */
+
     bridge_set_log(to_log);
     bridge_set_api("d3d9");
     if (g_ooff) bridge_set_input(ooff_command);
@@ -183,6 +207,13 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("xr.copies", BRIDGE_I32, (void *)&g_xrpic_copies, 0, "game pictures copied for the headset so far");
     bridge_var("xr.uploads", BRIDGE_I32, (void *)&g_xrpic_uploads, 0, "pictures sent into the headset swapchain so far");
     bridge_var_fn("hands", get_hands, NULL, NULL, "switch, each controller tracked, its wrist goal in Alex's model space, arms bent so far");
+    bridge_var_fn("pad", get_pad, NULL, NULL, "how often the game asks for and reads the pad, and what the Quest controllers send");
+    bridge_var("pad.on", BRIDGE_I32, &g_xrpad_on, 1, "1 = the Quest controllers are an Xbox pad ([vr] Pad)");
+    bridge_var("pad.headwalk", BRIDGE_I32, &g_xrpad_head_walk, 1, "1 = the left stick walks where the head looks ([vr] HeadWalk)");
+    bridge_var("pad.pitch", BRIDGE_I32, &g_xrpad_stick_pitch, 1, "1 = the right stick's up / down reaches the game in play ([vr] StickPitch)");
+    bridge_var("pad.restdpad", BRIDGE_I32, &g_xrpad_rest_dpad, 1, "1 = left thumb rest + right stick = D-pad ([vr] RestDpad)");
+    bridge_var("xr.holdview", BRIDGE_I32, &g_view_hold, 1, "1 = the game's own camera turns (attacks, drift) do not turn the view ([vr] HoldView)");
+    bridge_cmd("quest", cmd_quest, NULL, 0, "quest <ms> <buttons-hex> <lt> <rt> <lgrip> <rgrip> <lx> <ly> <rx> <ry> | quest off: pretend Quest controllers");
     bridge_cmd("fade", cmd_fade, NULL, BRIDGE_CMD_ON_FRAME, "fade <0..1>: the engine's own SetCameraFade on Alex (0 = hidden, 1 = normal) [test]");
     bridge_cmd("head", cmd_head, NULL, 0, "head <yaw> <pitch> <x> <y> <z> | head off: a head pose in camera axes (deg, m)");
     if (bridge_start(HOST_NAME, HOST_VERSION))

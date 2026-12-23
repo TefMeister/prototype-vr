@@ -8,3 +8,14 @@ Position=1
 EyeHeight=0.45
 ; world scale: head and hand movement divided by it. 1 = one to one; 1.5 = the world feels bigger; 0.75 = smaller
 WorldScale=1.0
+; the Quest controllers as an Xbox pad: A jump, B attack, X grab, Y special, left trigger target, right trigger sprint,
+; left grip power menu, right grip disguises, menu tapped = web of intrigue, menu held = pause. 0 = off
+Pad=1
+; 1 = the left stick walks where the head looks
+HeadWalk=1
+; 1 = the right stick's up / down reaches the game while playing (the view never tilts with it)
+StickPitch=0
+; 1 = left thumb on its rest + right stick = the D-pad (the last four powers)
+RestDpad=1
+; 1 = the view stays put when the game swings its own camera (attacks); only the right stick turns you
+HoldView=1
