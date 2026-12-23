@@ -62,6 +62,9 @@ The finished DLL also loads and forwards correctly in `test/wrap_selftest.c`.
 - That Virtual Desktop answers "yes" later in the same run (the rule allows it; its own behaviour was not read)
   `[hypothesis]`.
 - That LT is targeting `[hypothesis]`: no key shares its action number.
+- **The pause menu**: "in play" means the scene camera ran in the last quarter of a second. If the paused world is still
+  drawn, the menu counts as play: the left stick is then turned by the head and the right stick's up / down is dropped
+  `[hypothesis]`. Facing forward or using the D-pad avoids it; the cure would be a real "menu open" sign from the game.
 - That 30 degrees / 8 m separates cuts from swings: chosen, not measured. If the view turns with an attack, read
   "view held ... deg" in `pad` during it: 0 means the swing was taken as a cut.
 - The 150 ms after the stick is let go still counts as the player turning; a swing starting inside it goes through.
