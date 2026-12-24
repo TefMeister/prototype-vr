@@ -47,17 +47,31 @@ are made. b021 measures it (`hands.lag`) and moves the goals along (`hands.stead
   says "menu, paused or loading" there.
 - **The hands: my idea is DISPROVED.** Between the scene camera and his skins Alex does not move at all: 0.000 m in 1,336 + 1,369 +
   836 + 1,488 skins, sprinting and walking. `hands.steady` therefore changes nothing. (Films and loads do show a difference, up to 15 m.)
-- Running at a wall takes Alex UP it (17 m in 2.4 s): no crash, the arms are still bent to the controllers, but his body lies along the
-  wall, so the eye looks along it and the hands are out of the picture (`arms-sprint-steady0.jpg`). Climbing works; it does not look like
-  anything yet.
-- Pulling the eye 1.6 m back (`fp.forward -1.6`) to see the body against the hands showed no Alex at all (`arms-behind-*.jpg`): he is
-  not drawn from there, reason unknown. That way of looking is a dead end as it stands.
+- Running at a wall takes Alex UP it (17 m in 2.4 s): no crash, the arms are still bent to the controllers.
+- **This run's pictures of the hands say NOTHING: the eye sat 1.22 m too high the whole time (section 6).** What was first written here
+  (the hands leave the picture on a wall; no Alex to be seen from 1.6 m behind) is withdrawn. The two numbers above, the pause menu and
+  `hands.lag`, do not depend on the eye's height.
 
 ### What to measure next for the hands (PRO-019), one build, no more guessing
-1. After `hands_apply_to_pose`: the wrist he really got against the goal (the arm may be too short when the run leans his shoulders
+1. (In b022: `hands.reach`.) After `hands_apply_to_pose`: the wrist he really got against the goal (the arm may be too short when the run leans his shoulders
    away: only fingers in the picture = the hand nearer than asked). This is the likelier one `[hypothesis]`.
 2. The transform he is DRAWN with (at Present, or in the world matrix going to the shader) against the one the eye used.
 3. Both beside a picture of the same frame, in a sprint on the flat street.
+
+## 6. The eye 1.22 m too high in 1 of 2 runs: the start was a made-up place (fixed in b022)
+
+b021's log: "start position 0.000 -1.225 0.000 m", one frame later the head is at 0, and the offset stays +1.224 m to the end. Virtual
+Desktop's first frame came with a place it called VALID but that was not the headset's (straight ahead, 1.225 m under it). The fix of
+2026-12-05 waits for a valid place, so it does not help. b020's run was right (-0.001 m). This is Tefa's "the body is so low" again.
+b022: a jump of over half a metre between two frames, faster than 5 m/s, is not a head: the start is taken again (place and heading in
+the first ten seconds, later the place only). The chain test's stand-in headset now does the same trick; without the fix it fails.
+
+## 7. Every quit ends in a crash inside Virtual Desktop's part `[measured 2026-12-24, n=2]`
+
+After the game's own quit: 0xC0000409 in `VirtualDesktop.LibOVRRT32_1.dll+0x1eabc` (its abort), called while Windows unloads the DLLs
+(`dev-archive/tools/dumpwhere.py` reads the dump). Saves the same. The simulator's crash box after a quit is the same kind of thing: we
+never end the headset session. The one crash "after 6.5 minutes" of 2026-12-05 has the same code and module; maybe it was a quit too
+`[hypothesis]`. To do: end the session and the instance when the game shuts its picture down, before Windows unloads us.
 
 ## Not established
 - Pad input with the game BEHIND other windows: the window was in front in both runs.

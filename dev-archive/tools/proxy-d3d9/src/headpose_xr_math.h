@@ -11,6 +11,8 @@
 
 /* The next call takes the current heading and position as forward / centre. */
 void hx_request_recentre(void);
+/* The next call with a position takes it as the centre; the heading stays. */
+void hx_request_start_position(void);
 
 /* q = OpenXR orientation (x y z w), p = position in metres, both in LOCAL. use_position 0 = turning only.
  * Fills out (has_rot = 1). Returns 1 if this call recentred. Keeps the recentre state: one caller thread only. */

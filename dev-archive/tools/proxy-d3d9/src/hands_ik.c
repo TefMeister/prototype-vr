@@ -123,6 +123,20 @@ void hands_wrist_from_grip(Mat4 *out, const Mat4 *K, int right, float back_m, fl
 
 /* ---- one arm ---------------------------------------------------------------------------------------- */
 
+/* What the arms were asked and what they could do, since hands.reach was last read (PRO-019): the farthest any hand stopped short of
+ * its controller, and the box the shoulders moved in (Alex's model space: side, up, forward is -Z). Counters may lose a beat between
+ * the skin threads; good enough to read a cause from. */
+HandReach g_hands_reach;
+static void note_reach(V3 S, float want, float can) {
+    HandReach *r = &g_hands_reach;
+    const float s[3] = { S.x, S.y, S.z }, miss = want > can ? want - can : 0.0f;
+    if (!r->n) for (int c = 0; c < 3; c++) r->lo[c] = r->hi[c] = s[c];
+    for (int c = 0; c < 3; c++) { if (s[c] < r->lo[c]) r->lo[c] = s[c]; if (s[c] > r->hi[c]) r->hi[c] = s[c]; }
+    if (miss > r->miss) r->miss = miss;
+    if (miss > HANDS_SHORT_M) r->n_short++;
+    r->n++;
+}
+
 /* Overwrites A[] for shoulder, elbow, forarm, wrist; marks them in `mod`. Returns 1 if written. */
 static int solve_arm(Mat4 *A, int sh, int el, int fa, int wr, const HandGoal *g, unsigned char *mod) {
     V3 S = row(&A[sh], 3), E0 = row(&A[el], 3), F0 = row(&A[fa], 3), W0 = row(&A[wr], 3);
@@ -132,6 +146,7 @@ static int solve_arm(Mat4 *A, int sh, int el, int fa, int wr, const HandGoal *g,
     float d = len(dir);
     if (!norm(&dir)) return 0;
     float dmin = fabsf(L1 - L2) + 1e-3f, dmax = (L1 + L2) * 0.999f;
+    note_reach(S, d, dmax);
     if (d < dmin) d = dmin;
     if (d > dmax) d = dmax;                                            /* out of reach: hand stops short */
     V3 pole = g->pole_auto ? add(E0, v3(0.0f, -HANDS_POLE_DROP_M, 0.0f)) : v3(g->pole[0], g->pole[1], g->pole[2]);

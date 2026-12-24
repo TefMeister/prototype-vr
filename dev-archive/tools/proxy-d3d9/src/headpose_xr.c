@@ -49,6 +49,11 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 #ifndef XR_RETRY_MS
 #define XR_RETRY_MS        3000u                      /* headset not connected yet: ask again this often (the test asks faster) */
 #endif
+#ifndef XR_JUMP_M
+#define XR_JUMP_M          0.5f                       /* no head moves this far between two frames: the place given before was not real */
+#endif
+#define XR_JUMP_MPS        5.0f                       /* ... and at least this fast: a stall while someone really moves is no jump */
+#define XR_SETTLE_MS       10000u                     /* a jump this soon after a start: the heading was not real either */
 #define XR_POSE_LOG_MS     1000u                      /* head pose in the log at most this often         */
 #define XR_MIN_CPP_MAJOR   14                         /* runtimes built with VS 2022 17.10+ need 14.40+  */
 #define XR_MIN_CPP_MINOR   40
@@ -267,6 +272,28 @@ static void publish(const HeadPose *h, const float q[4], const float p[3]) {
     InterlockedIncrement(&g_seq);
 }
 
+/* Virtual Desktop's first frame can carry a made-up place that it calls valid (2026-12-24: straight ahead, 1.225 m under the real
+ * one, in 1 of 2 runs; the eye then sat 1.22 m too high for the whole run, as on 2026-12-05). A head cannot jump half a metre
+ * between two frames, so after such a jump the start is taken again: place and heading soon after a start, later the place only
+ * (the headset lost itself and came back with another zero point). */
+static DWORD g_started;
+static void watch_for_a_jump(const float p[3]) {
+    static float last[3];
+    static int have;
+    static DWORD last_ms;
+    const DWORD now = GetTickCount();
+    const float secs = (float)(now - last_ms > 10 ? now - last_ms : 10) / 1000.0f;
+    float d = sqrtf((p[0] - last[0]) * (p[0] - last[0]) + (p[1] - last[1]) * (p[1] - last[1]) + (p[2] - last[2]) * (p[2] - last[2]));
+    if (have && d > XR_JUMP_M && d / secs > XR_JUMP_MPS) {
+        int early = now - g_started < XR_SETTLE_MS;
+        log_msg("XR: the head jumped %.2f m between two frames: taking the start %s again", d, early ? "place and heading" : "place");
+        if (early) hx_request_recentre(); else hx_request_start_position();
+    }
+    memcpy(last, p, sizeof last);
+    last_ms = now;
+    have = 1;
+}
+
 /* One empty frame; the head at its predicted display time becomes the published HeadPose. */
 static void frame(void) {
     static DWORD last_log;
@@ -288,14 +315,16 @@ static void frame(void) {
         if (!pos_ok) p[0] = p[1] = p[2] = 0.0f;
         jl_pose_q(q[0], q[1], q[2], q[3], p[0], p[1], p[2]);
         if (InterlockedExchange(&g_recentre_req, 0)) hx_request_recentre();
+        if (g_position && pos_ok) watch_for_a_jump(p);
         switch (hx_head_from_xr(q, p, g_position && pos_ok, &h)) {
         case 1:
+            g_started = GetTickCount();
             log_msg("XR: RECENTRED: heading %.1f deg is now forward; start position %s", hx_yaw_deg(q),
                     g_position && pos_ok ? "taken now" : "waits for the headset to report one");
             if (g_position && pos_ok) log_msg("XR: start position %.3f %.3f %.3f m", p[0], p[1], p[2]);
             break;
         case 2:
-            log_msg("XR: start position %.3f %.3f %.3f m (the first frame that had one)", p[0], p[1], p[2]);
+            log_msg("XR: start position %.3f %.3f %.3f m", p[0], p[1], p[2]);
             break;
         }
         publish(&h, q, p);

@@ -20,6 +20,10 @@ extern void (*g_hands_note_skin)(void);
 extern void (*g_hands_rebase)(HandGoal g[2]);
 void hands_rebase_goals(HandGoal g[2], const Mat4 *was, const Mat4 *inv_now);   /* hands.c, apart for the test */
 
+#define HANDS_SHORT_M 0.02f    /* a hand further than this from its controller counts as "stopped short" */
+typedef struct { long n, n_short; float miss, lo[3], hi[3]; } HandReach;
+extern HandReach g_hands_reach;
+
 extern volatile LONG g_hands_applied, g_hands_alex_skins;   /* counters for the connector */
 #define HANDS_SEEN_MAX 16
 extern volatile LONG g_hands_skin_calls;                     /* every call of the hooked skin start */

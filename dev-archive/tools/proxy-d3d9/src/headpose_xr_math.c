@@ -11,6 +11,7 @@ static int g_recentre = 1, g_p0_pending;
 static double g_yaw0, g_p0[3];
 
 void hx_request_recentre(void) { g_recentre = 1; }
+void hx_request_start_position(void) { g_p0_pending = 1; }
 
 /* Column-convention rotation matrix of a unit quaternion (x y z w): v' = R v. */
 static void q_to_m(const double q[4], double R[9]) {

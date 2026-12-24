@@ -3,6 +3,7 @@
  * by-number xinput1_3 import, as the engine does it.
  *   1. the headset is not connected at first: the mod keeps asking and starts by itself when it is;
  *   2. the A button and the left stick arrive on the pad; in play the stick walks where the head looks;
+ *   2b. a made-up place in the first frames is not kept as the start;
  *   3. the headset goes away: everything is let go.
  * -DPLANT_NEVER_THERE=1: the headset never comes, the test must FAIL. Exit 0 = all passed. Needs, beside the exe:
  * fake_xr_loader.dll. Writes its ini, switch file and jitter recording beside itself too, nowhere else. */
@@ -48,7 +49,7 @@ int main(void) {
     if (!f) { printf("FAIL  no fake_xr_loader.dll\n"); return 2; }
 #define G(type, name) volatile type *name = (volatile type *)(void *)GetProcAddress(f, #name)
     G(LONG, fake_not_there); G(LONG, fake_asked); G(LONG, fake_frames); G(LONG, fake_press_a); G(LONG, fake_lost);
-    G(float, fake_head_right_deg); G(float, fake_left_stick_y);
+    G(float, fake_head_right_deg); G(float, fake_left_stick_y); G(float, fake_head_up_m);
     (void)fake_not_there;
 #ifdef PLANT_NEVER_THERE
     *fake_not_there = 1000000;
@@ -59,6 +60,13 @@ int main(void) {
     for (int i = 0; i < 100 && !poses; i++) run(50);
     check(*fake_asked == 3, "not there twice: asked a third time, and not again once it was there");
     check(poses > 0 && *fake_frames > 0, "the headset came later and the head pose arrived by itself");
+    run(150);
+    check(fabs(pose.y_m) < 0.01, "the first frames' made-up place is not kept as the start (was 1.22 m too high)");
+    for (int i = 0; i < 20; i++) { *fake_head_up_m = 0.03f * (i + 1); run(20); }
+    run(150);
+    check(fabs(pose.y_m - 0.6) < 0.01, "standing up 60 cm at a person's speed is real movement");
+    *fake_head_up_m = 0.0f;
+    run(100);
     St s;
     memset(&s, 0, sizeof s);
     XInputGetState(0, &s);

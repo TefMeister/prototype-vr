@@ -13,7 +13,8 @@
 
 #define SHOWN __declspec(dllexport)
 SHOWN volatile LONG fake_not_there = 2, fake_asked, fake_frames, fake_press_a, fake_lost;
-SHOWN volatile float fake_head_right_deg, fake_left_stick_y;
+SHOWN volatile float fake_head_right_deg, fake_left_stick_y, fake_head_up_m;
+SHOWN volatile LONG fake_made_up_frames = 3;       /* the first frames carry a made-up place, as Virtual Desktop's did 2026-12-24 */
 
 static char paths[256][96], act_name[64][64];
 static int npaths, nact, ready_sent;
@@ -64,6 +65,7 @@ FN(xrLocateSpace)(XrSpace a, XrSpace b, XrTime t, XrSpaceLocation *l) {
     memset(&l->pose, 0, sizeof l->pose);
     l->pose.orientation.y = (float)sin(half);
     l->pose.orientation.w = (float)cos(half);
+    l->pose.position.y = fake_frames <= fake_made_up_frames ? -1.225f : fake_head_up_m;
     l->locationFlags = XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_VALID_BIT;
     return XR_SUCCESS;
 }

@@ -49,17 +49,20 @@ cc -Wall -o $T/pad.exe test/xr_pad_selftest.c $(objs xr_pad xr_pad_map) $T/libxi
 cc -DPLANT_SWAP=1 -o $T/pad_planted.exe test/xr_pad_selftest.c $(objs xr_pad xr_pad_map) $T/libxi3.a
 cc -Wall -o $T/btn.exe test/xr_buttons_selftest.c $(objs headpose_xr_hands headpose_xr_buttons headpose_xr_math)
 # the whole chain against a stand-in runtime; its own folder, because it writes an ini and a switch file beside itself
-for v in chain chain_planted; do mkdir -p $T/$v; done
+for v in chain chain_planted chain_jump_planted; do mkdir -p $T/$v; done
 cc -shared -Wno-dll-attribute-on-redeclaration -Wl,--kill-at -o $T/chain/fake_xr_loader.dll test/fake_xr_loader.c
 cc -DXR_RETRY_MS=100u -c -o $T/o/headpose_xr_fast.o src/headpose_xr.c
+cc -DXR_RETRY_MS=100u -DXR_JUMP_M=1000.0f -c -o $T/o/headpose_xr_nojump.o src/headpose_xr.c
 built
 cp $T/chain/fake_xr_loader.dll $T/chain_planted/
+cp $T/chain/fake_xr_loader.dll $T/chain_jump_planted/
 CH="$(objs headpose) ${LV/headpose_xr.o/headpose_xr_fast.o} $T/libxi3.a"
 cc -Wall -o $T/chain/chain.exe test/xr_chain_selftest.c $CH
+cc -o $T/chain_jump_planted/chain_jump_planted.exe test/xr_chain_selftest.c ${CH/headpose_xr_fast.o/headpose_xr_nojump.o}
 cc -DPLANT_NEVER_THERE=1 -o $T/chain_planted/chain_planted.exe test/xr_chain_selftest.c $CH
 built
 
-TESTS="hp hx hx_planted hook lv lv_planted tw tw_planted mk vy vy_planted pad pad_planted btn chain chain_planted"
+TESTS="hp hx hx_planted hook lv lv_planted tw tw_planted mk vy vy_planted pad pad_planted btn chain chain_planted chain_jump_planted"
 for t in $TESTS; do ( code=0; exe="./$T/$t.exe"; [ -f "$exe" ] || exe="./$T/$t/$t.exe"; "$exe" > "$T/$t.txt" 2>&1 || code=$?; echo $code > "$T/$t.code" ) & done
 wait
 bad=0

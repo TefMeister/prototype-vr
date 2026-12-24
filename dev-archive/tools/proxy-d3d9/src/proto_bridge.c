@@ -86,6 +86,13 @@ static void get_hands(char *out, size_t room, void *ctx) {
     }
 }
 static void get_hands_lag(char *out, size_t room, void *ctx) { (void)ctx; hands_describe_lag(out, room); }
+static void get_hands_reach(char *out, size_t room, void *ctx) {
+    (void)ctx;
+    HandReach r = g_hands_reach;
+    g_hands_reach.n = g_hands_reach.n_short = 0; g_hands_reach.miss = 0.0f;
+    _snprintf(out, room, "short in %ld of %ld, worst %.3f m; shoulders side %.2f..%.2f up %.2f..%.2f ahead %.2f..%.2f",
+              r.n_short, r.n, r.miss, r.lo[0], r.hi[0], r.lo[1], r.hi[1], -r.hi[2], -r.lo[2]);
+}
 static void cmd_fade(int argc, const char **argv, bridge_reply *r, void *ctx) {
     (void)ctx;
     if (argc != 2) { bridge_reply_err(r, "fade <alpha 0..1>"); return; }
@@ -201,6 +208,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.hidehead", BRIDGE_I32, &g_hide_head, 1, "hide Alex's own head in first person: 0 off, 1 head, 2 head and neck");
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
     bridge_var("hands.steady", BRIDGE_I32, &g_hands_steady, 1, "1 = the hands stay with the eye when Alex moved between the camera and his skins");
+    bridge_var_fn("hands.reach", get_hands_reach, NULL, NULL, "hands that stopped short of the controllers (arm too short) since last asked, and where the shoulders were");
     bridge_var_fn("hands.lag", get_hands_lag, NULL, NULL, "how far Alex moved between the camera and his skins, metres (max since last asked)");
     bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
     bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");
