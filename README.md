@@ -6,10 +6,11 @@
 
 **Where it stands (2026-12-24):** the download plays in a real headset (Quest 3), with a flat picture and an ordinary
 gamepad. In the newest build, not published yet, the Quest controllers play the whole game and the view stays still when the
-game swings its camera in a fight. Known fault: Alex's hands jump about while he sprints.
+game swings its camera in a fight, and Alex's hands stay with the controllers while he runs and climbs. Known faults: the controls
+stop while another window on the PC is in front, and the game crashes after you quit it (saves are not touched).
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-24):** Plays in a real headset (Quest 3): head tracking, first person, arms following the controllers; published as 0.1.0 with a flat picture. In the newest build the Quest controllers play the whole game and the view stays still in a fight.
+**Newest (2026-12-24):** Plays in a real headset (Quest 3): head tracking, first person, arms following the controllers; published as 0.1.0 with a flat picture. In the newest build the Quest controllers play the whole game, the view stays still in a fight and the hands stay with you while you run and climb.
 <!-- /where it stands -->
 
 | Folder | What lives here |

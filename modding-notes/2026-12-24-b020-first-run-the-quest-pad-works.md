@@ -52,11 +52,7 @@ are made. b021 measures it (`hands.lag`) and moves the goals along (`hands.stead
   (the hands leave the picture on a wall; no Alex to be seen from 1.6 m behind) is withdrawn. The two numbers above, the pause menu and
   `hands.lag`, do not depend on the eye's height.
 
-### What to measure next for the hands (PRO-019), one build, no more guessing
-1. (In b022: `hands.reach`.) After `hands_apply_to_pose`: the wrist he really got against the goal (the arm may be too short when the run leans his shoulders
-   away: only fingers in the picture = the hand nearer than asked). This is the likelier one `[hypothesis]`.
-2. The transform he is DRAWN with (at Present, or in the world matrix going to the shader) against the one the eye used.
-3. Both beside a picture of the same frame, in a sprint on the flat street.
+(What was measured next, and the answer: section 8.)
 
 ## 6. The eye 1.22 m too high in 1 of 2 runs: the start was a made-up place (fixed in b022)
 
@@ -66,16 +62,49 @@ Desktop's first frame came with a place it called VALID but that was not the hea
 b022: a jump of over half a metre between two frames, faster than 5 m/s, is not a head: the start is taken again (place and heading in
 the first ten seconds, later the place only). The chain test's stand-in headset now does the same trick; without the fix it fails.
 
-## 7. Every quit ends in a crash inside Virtual Desktop's part `[measured 2026-12-24, n=2]`
+Seen in the game: the made-up place came in 4 of the 5 runs of this day; b022, b023 and b024 each caught it 13 ms later, offset 0.000
+after `[verified-live 2026-12-24, n=3]`.
+
+## 7. Every quit ends in a crash inside Virtual Desktop's part `[measured 2026-12-24, n=5]`
+
+(5 of 5 quits after the headset picture was on; the one quit from the main menu, before any headset session, left no dump.)
 
 After the game's own quit: 0xC0000409 in `VirtualDesktop.LibOVRRT32_1.dll+0x1eabc` (its abort), called while Windows unloads the DLLs
 (`dev-archive/tools/dumpwhere.py` reads the dump). Saves the same. The simulator's crash box after a quit is the same kind of thing: we
 never end the headset session. The one crash "after 6.5 minutes" of 2026-12-05 has the same code and module; maybe it was a quit too
 `[hypothesis]`. To do: end the session and the instance when the game shuts its picture down, before Windows unloads us.
 
+## 8. The hands: two causes, both fixed (b023, b024) `[verified-live 2026-12-24, real headset, robot hands]`
+
+**Cause 1, the eye was one picture ahead of his body.** `steps.py` (b022, walking 5.2 m/s, 140 pictures a second): the game moves Alex in
+steps of about 12 cm, every second or third picture, and its own camera follows one picture LATER. Our eye went with him at once; his
+drawn body did not. So in one picture of three the hands were a whole step nearer to the eye and the near plane cut them. `hands.lag`
+could not see it: the transform is the same all through one picture, it is the DRAWN body that is one picture old. b023: the eye and the
+goals take his place of one picture ago (`fp.delay`, 0 = as before). Walking, both hands whole: 6 of 6 pictures with it, 3 of 6 without.
+
+**Cause 2, the arm too short.** The eye sits still above his hips, but the animation swings his shoulders: 0.4 m back in the fighting
+stance, 0.5 to 0.6 m down when he climbs. The hand then stopped up to 0.64 m short of the controller, so nearer to the eye: cut or gone,
+also while standing still. b024: the shoulder slides towards the controller by what is missing, the arm keeps its length
+(`hands.slide`, at most 0.8 m; `hands.reach` tells how often and how far).
+
+| b024, pictures with both hands whole | slide on | slide off |
+| --- | --- | --- |
+| standing | 3 of 3 | 0 of 3 (right hand cut) |
+| sprinting, climbing over a car included | 12 of 12 | 7 of 12 (cut, or his jacket in front) |
+
+Pictures: `dev-archive/recon/2026-12-24-b023` and `-b024`. Still to see: the open sleeve end (you look into the cuff: the near plane cuts
+the forearm away), and his jacket, which came in front of the eye in some pictures with a fix off and in 1 of 12 of b023's sprint.
+
+## 9. Behind another window the game throws the pad away `[verified-live 2026-12-24, n=2]`
+
+`behind.py`, b023: my own small window in front, pretend A: he rises 0.00 m, twice; the game in front: 6.37 and 6.22 m. The game keeps
+asking for the pad all the while (32,375 reads and counting), so it drops the answer itself. This also sent `to_play.sh` into the title's trailer twice
+that evening; it now puts the game in front first (`infront.py set`). In the headset it means: a pop-up on the PC takes the controls away.
+
 ## Not established
-- Pad input with the game BEHIND other windows: the window was in front in both runs.
+- Why the game drops the pad behind a window: which check, where (PRO-007).
+- The hands on a wall, gliding, in the big jump: no good pictures yet (PRO-002).
 - A turned head (walking, and the pause menu): the real headset lay still. Offline checks only.
-- The headset connected late (PRO-012): Virtual Desktop was up from the start in both runs.
+- The headset connected late (PRO-012): Virtual Desktop was up from the start in every run.
 - Power, disguise and web menus: greyed out in this save.
 - Anything a person would judge: comfort, reach, which buttons feel right.

@@ -37,6 +37,9 @@
 #define OFF_SKEL_INVBIND     0x3c
 #define OFF_SKEL_PARENTS     0x40
 #define MAX_JOINTS           256
+#ifndef HANDS_SLIDE_MAX_M
+#define HANDS_SLIDE_MAX_M    0.80f        /* the shoulder comes along at most this far (worst need seen: 0.64 m, 2026-12-24) */
+#endif
 #define HANDS_POLE_DROP_M    0.25f        /* the elbow bends towards the animated elbow, this far lower */
 #define HANDS_MATCH_TOL      0.002f       /* metres / matrix units: a skin is Alex's when root and head match this well */
 #define HANDS_ROOT_JOINT     1
@@ -127,13 +130,18 @@ void hands_wrist_from_grip(Mat4 *out, const Mat4 *K, int right, float back_m, fl
  * its controller, and the box the shoulders moved in (Alex's model space: side, up, forward is -Z). Counters may lose a beat between
  * the skin threads; good enough to read a cause from. */
 HandReach g_hands_reach;
-static void note_reach(V3 S, float want, float can) {
+/* The eye sits still over Alex's hips, but his shoulders swing with the animation: up to 0.4 m back in the fighting stance, 0.6 m down
+ * when he climbs (measured 2026-12-24, b023). Then the arm is too short for the controller, the hand stopped up to 0.64 m nearer to
+ * the eye and was cut or gone. 1 = the shoulder slides towards the hand by what is missing; the arm keeps its length. */
+int g_hands_slide = 1;
+static void note_reach(V3 S, float want, float can, float slid) {
     HandReach *r = &g_hands_reach;
     const float s[3] = { S.x, S.y, S.z }, miss = want > can ? want - can : 0.0f;
     if (!r->n) for (int c = 0; c < 3; c++) r->lo[c] = r->hi[c] = s[c];
     for (int c = 0; c < 3; c++) { if (s[c] < r->lo[c]) r->lo[c] = s[c]; if (s[c] > r->hi[c]) r->hi[c] = s[c]; }
     if (miss > r->miss) r->miss = miss;
     if (miss > HANDS_SHORT_M) r->n_short++;
+    if (miss - slid > r->left) r->left = miss - slid;
     r->n++;
 }
 
@@ -146,9 +154,11 @@ static int solve_arm(Mat4 *A, int sh, int el, int fa, int wr, const HandGoal *g,
     float d = len(dir);
     if (!norm(&dir)) return 0;
     float dmin = fabsf(L1 - L2) + 1e-3f, dmax = (L1 + L2) * 0.999f;
-    note_reach(S, d, dmax);
+    float slid = g_hands_slide && d > dmax ? fminf(d - dmax, HANDS_SLIDE_MAX_M) : 0.0f;
+    note_reach(S, d, dmax, slid);
+    if (slid > 0.0f) { S = add(S, mul(dir, slid)); E0 = add(E0, mul(dir, slid)); W0 = add(W0, mul(dir, slid)); d -= slid; }
     if (d < dmin) d = dmin;
-    if (d > dmax) d = dmax;                                            /* out of reach: hand stops short */
+    if (d > dmax) d = dmax;                                            /* still out of reach: hand stops short */
     V3 pole = g->pole_auto ? add(E0, v3(0.0f, -HANDS_POLE_DROP_M, 0.0f)) : v3(g->pole[0], g->pole[1], g->pole[2]);
     V3 u = sub(pole, S);
     u = sub(u, mul(dir, dot(u, dir)));
@@ -165,7 +175,7 @@ static int solve_arm(Mat4 *A, int sh, int el, int fa, int wr, const HandGoal *g,
 
     float R[3][3];
     delta_rot(R, up0, n0, up1, n1);
-    rotate_rows(&A[sh], R);                                             /* shoulder keeps its position  */
+    rotate_rows(&A[sh], R); setrow(&A[sh], 3, S, 1);                    /* its own place, or slid (above) */
     delta_rot(R, fo0, n0, fo1, n1);
     rotate_rows(&A[el], R); setrow(&A[el], 3, E, 1);
     rotate_rows(&A[fa], R); setrow(&A[fa], 3, add(E, mul(fo1, Lf)), 1); /* twist joint: follows the elbow */

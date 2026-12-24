@@ -89,9 +89,9 @@ static void get_sync(char *out, size_t room, void *ctx) { (void)ctx; firstperson
 static void get_hands_reach(char *out, size_t room, void *ctx) {
     (void)ctx;
     HandReach r = g_hands_reach;
-    g_hands_reach.n = g_hands_reach.n_short = 0; g_hands_reach.miss = 0.0f;
-    _snprintf(out, room, "short in %ld of %ld, worst %.3f m; shoulders side %.2f..%.2f up %.2f..%.2f ahead %.2f..%.2f",
-              r.n_short, r.n, r.miss, r.lo[0], r.hi[0], r.lo[1], r.hi[1], -r.hi[2], -r.lo[2]);
+    g_hands_reach.n = g_hands_reach.n_short = 0; g_hands_reach.miss = g_hands_reach.left = 0.0f;
+    _snprintf(out, room, "arm too short in %ld of %ld, worst %.3f m, still missing after the slide %.3f m; shoulders side %.2f..%.2f up %.2f..%.2f ahead %.2f..%.2f",
+              r.n_short, r.n, r.miss, r.left, r.lo[0], r.hi[0], r.lo[1], r.hi[1], -r.hi[2], -r.lo[2]);
 }
 static void cmd_fade(int argc, const char **argv, bridge_reply *r, void *ctx) {
     (void)ctx;
@@ -206,6 +206,7 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var("fp.side", BRIDGE_F32, &g_fp_side, 1, "first-person eye nudge: metres right (camera axes)");
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
     bridge_var("fp.hidehead", BRIDGE_I32, &g_hide_head, 1, "hide Alex's own head in first person: 0 off, 1 head, 2 head and neck");
+    bridge_var("hands.slide", BRIDGE_I32, &g_hands_slide, 1, "1 = the shoulder comes along when the arm is too short for the controller, 0 = the hand stops short");
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
     bridge_var_fn("hands.reach", get_hands_reach, NULL, NULL, "hands that stopped short of the controllers (arm too short) since last asked, and where the shoulders were");
     bridge_var("fp.delay", BRIDGE_I32, &g_fp_delay, 1, "the eye takes Alex's place of this many pictures ago: 1 = where his body is drawn, 0 = as before b023");

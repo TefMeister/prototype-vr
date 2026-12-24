@@ -127,6 +127,22 @@ int main(void) {
     for (int r = 0; r < 4; r++) for (int c = 0; c < 3; c++) d = fmaxf(d, fmaxf(fabsf(Am[19].m[r][c] - w1.m[r][c]), fabsf(Am[18].m[r][c] - f1.m[r][c])));
     check(d < 1e-4f, "re-applying the same goals changes nothing");
 
+    /* 5. his shoulder swung back 0.4 m (the fighting stance): the hand still gets to the controller, the arm keeps its length */
+    for (int side = 0; side < 2; side++) {
+        build_pose();
+        const int *j = side ? jR : jL;
+        for (int k = 0; k < 4; k++) setrow(&Am[j[k]], 3, add(row(&Am[j[k]], 3), v3(0, 0, 0.4f)), 1);
+        const Mat4 *want = side ? &WRg : &WLg;
+        float need = len(sub(row(want, 3), row(&Am[j[0]], 3)));
+        gl.wrist = WLg; gr.wrist = WRg;
+        hands_apply_to_pose(pose, &gl, &gr, jL, jR);
+        V3 s = row(&Am[j[0]], 3), e = row(&Am[j[1]], 3), w = row(&Am[j[3]], 3);
+        printf("      %s: controller %.2f m from the shoulder, arm %.2f m\n", side ? "right" : "left", need, 0.2938f + 0.2965f);
+        check(need > 0.65f, "(the case is really out of reach)");
+        check(near3(w, row(want, 3), 1e-3f), "out of reach: the hand is on the controller");
+        check(fabsf(len(sub(e, s)) - 0.294f) < 0.003f && fabsf(len(sub(w, e)) - 0.2965f) < 0.003f, "... and the arm keeps its length");
+    }
+
     printf(fails ? "hands twist: %d FAILED\n" : "hands twist: all passed\n", fails);
     return fails ? 1 : 0;
 }

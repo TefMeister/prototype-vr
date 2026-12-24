@@ -6,7 +6,7 @@ Steps:  a b x y menu lclick rclick rest      a press of 0.2 s   (menu:0.8 = held
         ls:X,Y[:SECONDS]  rs:X,Y[:SECONDS]   a stick (-1..1, up = +1), default 0.2 s (a menu row = 0.08); join with + to hold things together: rt+ls:0,1:3
         wait:S   shot:NAME (NAME.jpg into OUT, or the folder of out:DIR)   get:a,b,c   set:name=value   head:Y,P,X,Y,Z   head:off
         call:<any connector command>
-        start      at the title: hold menu (= Start) until the title is gone, up to 6 times (it can miss a press, 2026-12-24)
+        start      at the title: hold menu (= Start) until the title is gone, up to 6 times (it hears nothing while another window is in front: infront.py set)
 Works with the game behind other windows; never touches the real mouse or keyboard. Needs the game running with the mod."""
 import io, os, sys, time
 sys.stdout.reconfigure(errors="replace")   # the game's title carries a letter this console cannot print

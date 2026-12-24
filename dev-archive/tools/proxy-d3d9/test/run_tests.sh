@@ -42,6 +42,7 @@ cc -o $T/lv.exe test/headpose_level_selftest.c $LV
 cc -DPLANT_NO_LEVEL_MOVE=1 -o $T/lv_planted.exe test/headpose_level_selftest.c $LV
 cc -o $T/tw.exe test/hands_twist_selftest.c
 cc -DPLANT_MIRROR=1 -o $T/tw_planted.exe test/hands_twist_selftest.c
+cc -DHANDS_SLIDE_MAX_M=0.0f -o $T/tw_short_planted.exe test/hands_twist_selftest.c
 cc -o $T/mk.exe test/headpose_markers_selftest.c $(objs headpose_markers headpose_math)
 cc -o $T/vy.exe test/view_yaw_selftest.c $LV
 cc -DPLANT_NO_HOLD=1 -o $T/vy_planted.exe test/view_yaw_selftest.c $LV
@@ -62,7 +63,7 @@ cc -o $T/chain_jump_planted/chain_jump_planted.exe test/xr_chain_selftest.c ${CH
 cc -DPLANT_NEVER_THERE=1 -o $T/chain_planted/chain_planted.exe test/xr_chain_selftest.c $CH
 built
 
-TESTS="hp hx hx_planted hook lv lv_planted tw tw_planted mk vy vy_planted pad pad_planted btn chain chain_planted chain_jump_planted"
+TESTS="hp hx hx_planted hook lv lv_planted tw tw_planted tw_short_planted mk vy vy_planted pad pad_planted btn chain chain_planted chain_jump_planted"
 for t in $TESTS; do ( code=0; exe="./$T/$t.exe"; [ -f "$exe" ] || exe="./$T/$t/$t.exe"; "$exe" > "$T/$t.txt" 2>&1 || code=$?; echo $code > "$T/$t.code" ) & done
 wait
 bad=0

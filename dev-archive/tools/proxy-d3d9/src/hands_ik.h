@@ -18,7 +18,8 @@ typedef struct {
 extern void (*g_hands_note_skin)(void);
 
 #define HANDS_SHORT_M 0.02f    /* a hand further than this from its controller counts as "stopped short" */
-typedef struct { long n, n_short; float miss, lo[3], hi[3]; } HandReach;
+typedef struct { long n, n_short; float miss, left, lo[3], hi[3]; } HandReach;   /* left: still missing after the slide */
+extern int g_hands_slide;
 extern HandReach g_hands_reach;
 
 extern volatile LONG g_hands_applied, g_hands_alex_skins;   /* counters for the connector */
