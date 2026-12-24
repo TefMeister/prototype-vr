@@ -14,6 +14,12 @@ typedef struct {
     int use_rot;      /* 1 = the wrist takes wrist's rotation; 0 = it rides along with the forearm           */
 } HandGoal;
 
+/* Set by hands.c; NULL = not used. note_skin: some body is being skinned. rebase: Alex is being skinned now; move the goals from
+ * where he stood when the camera was made to where he stands now (thread-safe, called on the engine's skin threads). */
+extern void (*g_hands_note_skin)(void);
+extern void (*g_hands_rebase)(HandGoal g[2]);
+void hands_rebase_goals(HandGoal g[2], const Mat4 *was, const Mat4 *inv_now);   /* hands.c, apart for the test */
+
 extern volatile LONG g_hands_applied, g_hands_alex_skins;   /* counters for the connector */
 #define HANDS_SEEN_MAX 16
 extern volatile LONG g_hands_skin_calls;                     /* every call of the hooked skin start */

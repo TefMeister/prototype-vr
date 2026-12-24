@@ -14,6 +14,7 @@ void xrpad_test_sample(const QuestSample *q, unsigned ms);   /* the connector's 
 
 /* Game side, from the scene-camera hook. */
 void xrpad_note_scene(void);                   /* the scene camera ran: we are in play                                  */
+void xrpad_note_body(void);                    /* a body was skinned: not paused (from the skin hook)                 */
 int  xrpad_player_turning(void);               /* the right stick turns the camera now (or did a moment ago)            */
 int  xrpad_pad_in_use(void);                   /* a pad (Quest, real or the connector's) has been used this run         */
 void xrpad_set_view_off(float rad);            /* the view's turn away from the game camera (view_yaw.c)                */

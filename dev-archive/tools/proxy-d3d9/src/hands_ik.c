@@ -272,6 +272,8 @@ static int is_alex(void *pose) {
 
 /* which threads run the skin hook (the reader's tearing question: is it the camera hook's thread?) */
 volatile LONG g_hands_skin_tid, g_hands_skin_tid_other;
+void (*g_hands_note_skin)(void);
+void (*g_hands_rebase)(HandGoal g[2]);
 
 static void __fastcall skin_start_hook(void *skinState, void *edx) {
     void *pose = *(void **)((char *)skinState + OFF_SKINSTATE_POSE);
@@ -279,12 +281,14 @@ static void __fastcall skin_start_hook(void *skinState, void *edx) {
     if (tid != g_hands_skin_tid && InterlockedCompareExchange(&g_hands_skin_tid, tid, 0) != 0 && tid != g_hands_skin_tid)
         g_hands_skin_tid_other = tid;
     InterlockedIncrement(&g_hands_skin_calls);
+    if (g_hands_note_skin) g_hands_note_skin();
     if (pose) note_pose(pose);
     if (pose && is_alex(pose)) {
         InterlockedIncrement(&g_hands_alex_skins);
         HandGoal g[2];
         LONG s0;
         do { s0 = g_seq; memcpy(g, g_goal, sizeof g); } while ((s0 & 1) || s0 != g_seq);
+        if (g_hands_rebase) g_hands_rebase(g);
         if (hands_apply_to_pose(pose, &g[0], &g[1], kL, kR))   /* idempotent: safe for each of Alex's skins */
             InterlockedIncrement(&g_hands_applied);
         if (g_hide_head) hide_head(pose);

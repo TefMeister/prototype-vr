@@ -1,0 +1,12 @@
+xr.holdview 1
+  334 readings, 7 presses
+  game camera heading    range   87.3 deg, biggest step   3.3, cuts 0
+  held angle             range   87.3 deg, biggest step   3.3, cuts 0
+  Alex's own heading     range  151.4 deg, biggest step  24.5, cuts 5
+  THE VIEW (eyes)        range    0.1 deg, biggest step   0.0, cuts 0
+xr.holdview 0
+  334 readings, 7 presses
+  game camera heading    range  102.5 deg, biggest step   3.5, cuts 0
+  held angle             range    0.0 deg, biggest step   0.0, cuts 0
+  Alex's own heading     range  348.1 deg, biggest step  28.9, cuts 4
+  THE VIEW (eyes)        range  102.5 deg, biggest step   0.0, cuts 0

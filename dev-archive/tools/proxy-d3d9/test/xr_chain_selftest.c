@@ -12,6 +12,8 @@
 #include <string.h>
 #include "../src/headpose_xr.h"
 #include "../src/xr_pad.h"
+#include "../src/hands_ik.h"
+#include <math.h>
 
 __declspec(dllimport) DWORD WINAPI XInputGetState(DWORD, void *);
 typedef struct { DWORD packet; PadState pad; } St;
@@ -71,6 +73,28 @@ int main(void) {
     xrpad_note_scene();
     XInputGetState(0, &s);
     check(s.pad.lx > 32000 && s.pad.ly < 700 && s.pad.ly > -700, "in play it walks where the head looks: to the right");
+    xrpad_note_body();
+    XInputGetState(0, &s);
+    check(s.pad.lx > 32000, "bodies are skinned: still in play");
+    for (int i = 0; i < 40; i++) { run(10); xrpad_note_scene(); }          /* the pause menu: the camera runs on, nobody is skinned */
+    XInputGetState(0, &s);
+    check(s.pad.ly > 32000 && s.pad.lx < 700 && s.pad.lx > -700, "paused: the stick is as pushed again");
+    xrpad_note_body();
+    XInputGetState(0, &s);
+    check(s.pad.lx > 32000, "out of the pause: by the head again");
+    { HandGoal g[2]; Mat4 was, now, inv; memset(g, 0, sizeof g); memset(&was, 0, sizeof was); memset(&now, 0, sizeof now);
+      for (int k = 0; k < 4; k++) was.m[k][k] = 1.0f;
+      was.m[3][0] = 100.0f; was.m[3][2] = 50.0f;                            /* he stood here, facing along the axes ... */
+      now.m[0][2] = -1.0f; now.m[1][1] = 1.0f; now.m[2][0] = 1.0f; now.m[3][0] = 100.2f; now.m[3][2] = 50.3f; now.m[3][3] = 1.0f;
+      g[0].valid = 1; for (int k = 0; k < 4; k++) g[0].wrist.m[k][k] = 1.0f;
+      g[0].wrist.m[3][0] = 0.3f; g[0].wrist.m[3][1] = 1.2f; g[0].wrist.m[3][2] = -0.4f;
+      hands_rigid_inverse(&inv, &now);                                      /* ... and is now 0.36 m on and turned 90 deg */
+      hands_rebase_goals(g, &was, &inv);
+      float w[3], a[3]; const float *p = g[0].wrist.m[3];
+      for (int c = 0; c < 3; c++) { w[c] = p[0] * now.m[0][c] + p[1] * now.m[1][c] + p[2] * now.m[2][c] + now.m[3][c];
+                                    a[c] = g[0].wrist.m[0][0] * now.m[0][c] + g[0].wrist.m[0][1] * now.m[1][c] + g[0].wrist.m[0][2] * now.m[2][c]; }
+      check(fabsf(w[0] - 100.3f) < 1e-3f && fabsf(w[1] - 1.2f) < 1e-3f && fabsf(w[2] - 49.6f) < 1e-3f, "Alex moved on and turned: the hand stays at its place in the world");
+      check(fabsf(a[0] - 1.0f) < 1e-4f && fabsf(a[1]) < 1e-4f && fabsf(a[2]) < 1e-4f, "... and keeps its turn in the world"); }
     *fake_lost = 1;
     run(400);
     check(XInputGetState(0, &s) == 0 && s.pad.buttons == (others & ~0x1000) && s.pad.lx < 8000 && s.pad.ly < 8000,

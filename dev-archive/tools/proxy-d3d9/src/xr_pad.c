@@ -1,4 +1,4 @@
-/* xr_pad.c - the Quest controllers reach Prototype as an Xbox pad (PRO-005, 2026-12-23, /pd). NOT yet run in the game.
+/* xr_pad.c - the Quest controllers reach Prototype as an Xbox pad (PRO-005, 2026-12-23; first run in the game 2026-12-24: works).
  *
  * How the engine reads a pad [inferred-static 2026-12-23]: core::ControllerSystemXInput's update (0x10649ec0) walks
  * its four slots on EVERY update; each slot (0x10649d90) asks XInputGetCapabilities first and calls XInputGetState
@@ -18,6 +18,7 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 /* ---- Settings ------------------------------------------------------------------------------------------------- */
 #define SAMPLE_STALE_MS   250u     /* controllers not read for this long: everything let go                         */
 #define SCENE_STALE_MS    250u     /* the scene camera not seen for this long: a title or loading screen            */
+#define BODY_STALE_MS     250u     /* no body skinned for this long while the camera runs: the pause menu             */
 #define TURN_TAIL_MS      150u     /* the game's camera eases out after the stick is let go; that is still the player */
 #define TURN_DEAD         4915     /* right stick past this (15%) = the player is turning                           */
 #define ORD_GET_STATE     2        /* xinput1_x export numbers                                                      */
@@ -39,7 +40,7 @@ static SRWLOCK g_lock = SRWLOCK_INIT;
 static QuestSample g_sample, g_test;
 static DWORD g_sample_ms, g_test_until;
 static volatile LONG g_ever;               /* the Quest controllers have been read once: the pad stays plugged in */
-static volatile LONG g_scene_ms, g_scene_seen, g_turn_ms, g_turn_seen, g_used;
+static volatile LONG g_scene_ms, g_scene_seen, g_body_ms, g_body_seen, g_turn_ms, g_turn_seen, g_used;
 static volatile float g_view_off;
 
 /* ---- headset side ---------------------------------------------------------------------------------------------- */
@@ -89,6 +90,13 @@ static int fresh(volatile LONG *seen, volatile LONG *ms, DWORD limit) {
     return *seen && GetTickCount() - (DWORD)*ms < limit;
 }
 void xrpad_note_scene(void) { InterlockedExchange(&g_scene_ms, (LONG)GetTickCount()); InterlockedExchange(&g_scene_seen, 1); }
+void xrpad_note_body(void)  { InterlockedExchange(&g_body_ms, (LONG)GetTickCount()); InterlockedExchange(&g_body_seen, 1); }
+/* The pause menu keeps the scene camera running but skins nobody (measured 2026-12-24, b020: 0 skins in 2 s against 1,000), and
+ * there a turned stick picks the wrong row (the view held 84 deg off: right went up, left went down). Until a body has been seen
+ * at all (the skin hook did not go in), the camera alone decides, as before. */
+static int in_play_now(void) {
+    return fresh(&g_scene_seen, &g_scene_ms, SCENE_STALE_MS) && (!g_body_seen || fresh(&g_body_seen, &g_body_ms, BODY_STALE_MS));
+}
 int  xrpad_player_turning(void) { return fresh(&g_turn_seen, &g_turn_ms, TURN_TAIL_MS); }
 int  xrpad_pad_in_use(void) { return g_used != 0; }
 void xrpad_set_view_off(float rad) { g_view_off = rad; }
@@ -116,7 +124,7 @@ static DWORD WINAPI hook_get_state(DWORD user, void *out) {
         memset(s, 0, sizeof *s);
         r = 0;
     }
-    const int in_play = fresh(&g_scene_seen, &g_scene_ms, SCENE_STALE_MS);
+    const int in_play = in_play_now();
     const float off = g_view_off;
     if (in_play && off != 0.0f && (s->pad.lx || s->pad.ly) && !(s->pad.buttons & (PAD_LB | PAD_RB))) {
         float x = s->pad.lx, y = s->pad.ly;    /* a real pad walks by the view too, not by the swung game camera */
@@ -131,7 +139,7 @@ static DWORD WINAPI hook_get_state(DWORD user, void *out) {
         current(&q);
         xrpad_map(&map, &q, &o, in_play, GetTickCount(), &p);
         if (p.buttons != (unsigned short)g_xrpad_last) {
-            log_msg("PAD: Quest 0x%02X -> pad 0x%04X (%s)", q.buttons, p.buttons, in_play ? "in play" : "menu or loading");
+            log_msg("PAD: Quest 0x%02X -> pad 0x%04X (%s)", q.buttons, p.buttons, in_play ? "in play" : "menu, paused or loading");
             InterlockedExchange(&g_xrpad_last, p.buttons);
         }
         lay_over(&s->pad, &p);
