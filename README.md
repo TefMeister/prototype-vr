@@ -4,8 +4,9 @@
 
 **Download:** [Prototype VR 0.1.0](https://github.com/TefMeister/prototype-vr/releases/tag/v0.1.0), the first build that puts the game in a VR headset: an early, unfinished work in progress (flat picture, head tracking, first person, arms following the controllers). Read the cautions on the release page first.
 
-**Where it stands (2026-12-23):** the download plays in a real headset (Quest 3), with a flat picture and an ordinary
-gamepad. The next build, where the Quest controllers play the game, is made but not tried in the game yet.
+**Where it stands (2026-12-24):** the download plays in a real headset (Quest 3), with a flat picture and an ordinary
+gamepad. In the newest build, not published yet, the Quest controllers play the whole game and the view stays still when the
+game swings its camera in a fight. Known fault: Alex's hands jump about while he sprints.
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
 **Newest (2026-12-23):** Plays in a real headset (Quest 3): head tracking, first person, arms following the controllers; published as 0.1.0 with a flat picture, and the next build, where the Quest controllers play the game, is built.

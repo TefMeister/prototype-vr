@@ -5,7 +5,7 @@
 > `dev-archive/` and `modding-notes/` folders; this file is the *distilled current
 > truth*. Update it whenever a fact changes; correct false leads in place.
 
-**Status (2026-12-23):** played in a real headset on 2026-12-05 (Quest 3, v0.1.0 published): head tracking, first person, arms on the controllers, one flat picture for both eyes. The camera, Alex's transform, his skeleton, the skin hook and the culling planes are known (the dated sections at the end); the pad reading is known, the Quest-as-a-pad build b020 has not run yet. Sections 4 to 12 were written before the first launch; where they disagree with a dated section, the dated one holds.
+**Status (2026-12-24):** the Quest controllers play the game as an Xbox pad and the view holds in a fight (b020-b021, real headset, `[verified-live 2026-12-24, n=1]`). Before that: played in a real headset on 2026-12-05 (Quest 3, v0.1.0 published): head tracking, first person, arms on the controllers, one flat picture for both eyes. The camera, Alex's transform, his skeleton, the skin hook and the culling planes are known (the dated sections at the end); the pad reading is known, the Quest-as-a-pad build b020 has not run yet. Sections 4 to 12 were written before the first launch; where they disagree with a dated section, the dated one holds.
 
 ## 1. Identity
 - Game / build / version: Prototype, Steam build. `prototypef.exe` is a small launcher stub; the game code is in `prototypeenginef.dll`. Both are linked 2025-08-14, so this is a recent rebuild, not the 2009 binary `[inferred-static 2026-09-13]`.
@@ -283,6 +283,12 @@ Full note: `dev-archive/recon/2026-12-17-culling-reader/READER-NOTE.md`.
 ## 2026-12-23 (`/pd`, no launch): the pad
 - `core::ControllerSystemXInput` 0x10649ec0 asks XInputGetCapabilities, then XInputGetState, for four slots on every update;
   a pad may come and go at any time `[inferred-static 2026-12-23]`. Imports by number (2 state, 3 rumble, 4 capabilities).
+- Confirmed in the running game 2026-12-24 (b020): asked and read on every update from the title on (84 of 84); the pad may appear at any
+  time, and the game then switches its own hints to pad buttons `[verified-live 2026-12-24, n=2]`.
+- **"Is the game paused?"**: the scene camera keeps being set in the pause menu, but nobody is skinned: 0 skins in 2 s against 1,060 of
+  Alex's alone in play (264 pictures, about 4 per picture) `[measured 2026-12-24]`. The mod's "in play" = both alive in the last 250 ms.
+- Alex's transform is the same at the scene camera and at his skins: 0.000 m apart in 5,000 skins, sprinting included
+  `[measured 2026-12-24]`. The jumping hands (PRO-019) have another cause.
 - Pad button to action: A jump, X attack, B grab, Y special, LB power menu, RB disguises, RT sprint, right stick click default
   camera, Start pause, Back web of intrigue, D-pad the last four powers `[measured from file 2026-12-23]`; LT targeting
   `[hypothesis]`. Tables and method: `dev-archive/recon/2026-12-23-pad-reader/`.

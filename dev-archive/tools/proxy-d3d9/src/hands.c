@@ -75,7 +75,9 @@ static void xform_dir(const float d[3], const float M[16], float out[3]) {
 /* The eye is placed from Alex's transform when the scene camera runs, the goals are made against that same transform, and he is
  * drawn from the transform he has when his skins are made. Seen 2026-12-24 (b020): sprinting, the hands jump nearer and farther
  * and drop out of the picture for a frame, while the goals stand still within 1 cm. If he moved in between, the goals are put back
- * where the eye expects them: wrist (his space then) -> world -> his space now. g_hands_steady 0 = as before. */
+ * where the eye expects them: wrist (his space then) -> world -> his space now. g_hands_steady 0 = as before.
+ * MEASURED the same day (b021, two sprints and a walk): he never moves in between (0.000 m in 5,000 skins), so this corrects
+ * nothing and is NOT the cause of the jumping hands. Kept for its readout, hands.lag, until the cause is known (PRO-019). */
 static SRWLOCK g_cam_lock = SRWLOCK_INIT;
 static Mat4 g_cam_T;                 /* Alex's transform the goals were made against */
 static int g_cam_T_ok;

@@ -8,6 +8,7 @@ Steps:  a b x y menu lclick rclick rest      a press of 0.2 s   (menu:0.8 = held
         call:<any connector command>
 Works with the game behind other windows; never touches the real mouse or keyboard. Needs the game running with the mod."""
 import io, os, sys, time
+sys.stdout.reconfigure(errors="replace")   # the game's title carries a letter this console cannot print
 sys.path.insert(0, os.path.expanduser("~/github-backups/mcp-game-bridge-cubed/server"))
 from bridge_client import Bridge, games
 

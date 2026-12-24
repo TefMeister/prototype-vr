@@ -41,3 +41,27 @@ start of a walk; at a steady walk they are still (`52-rt-ls-0-1.jpg`, `52-ls-0-1
 Idea `[hypothesis]`: the eye is placed from Alex's transform when the scene camera runs, he is drawn from the one he has when his skins
 are made. b021 measures it (`hands.lag`) and moves the goals along (`hands.steady`, live switch).
 
+## 5. b021, the same evening, real headset: the pause menu fixed, the hands not `[verified-live 2026-12-24, n=1]`
+
+- **Pause menu: fixed.** View held 86 degrees off: down, down, then right and left (nothing moves), up: each did what it says; the log
+  says "menu, paused or loading" there.
+- **The hands: my idea is DISPROVED.** Between the scene camera and his skins Alex does not move at all: 0.000 m in 1,336 + 1,369 +
+  836 + 1,488 skins, sprinting and walking. `hands.steady` therefore changes nothing. (Films and loads do show a difference, up to 15 m.)
+- Running at a wall takes Alex UP it (17 m in 2.4 s): no crash, the arms are still bent to the controllers, but his body lies along the
+  wall, so the eye looks along it and the hands are out of the picture (`arms-sprint-steady0.jpg`). Climbing works; it does not look like
+  anything yet.
+- Pulling the eye 1.6 m back (`fp.forward -1.6`) to see the body against the hands showed no Alex at all (`arms-behind-*.jpg`): he is
+  not drawn from there, reason unknown. That way of looking is a dead end as it stands.
+
+### What to measure next for the hands (PRO-019), one build, no more guessing
+1. After `hands_apply_to_pose`: the wrist he really got against the goal (the arm may be too short when the run leans his shoulders
+   away: only fingers in the picture = the hand nearer than asked). This is the likelier one `[hypothesis]`.
+2. The transform he is DRAWN with (at Present, or in the world matrix going to the shader) against the one the eye used.
+3. Both beside a picture of the same frame, in a sprint on the flat street.
+
+## Not established
+- Pad input with the game BEHIND other windows: the window was in front in both runs.
+- A turned head (walking, and the pause menu): the real headset lay still. Offline checks only.
+- The headset connected late (PRO-012): Virtual Desktop was up from the start in both runs.
+- Power, disguise and web menus: greyed out in this save.
+- Anything a person would judge: comfort, reach, which buttons feel right.
