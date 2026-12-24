@@ -65,7 +65,7 @@ static void cs_init(void) {
 static float g_fq[4] = { 0, 0, 0, 1 }, g_fp[3], g_fh = PIC_DEFAULT_HFOV, g_fv = PIC_DEFAULT_VFOV;
 static int g_have_pose;
 static int g_scene_this_frame;          /* the scene camera was set since the last Present (2026-12-05 freeze) */
-volatile long g_xrpic_skipped, g_xrpic_resets;
+volatile long g_xrpic_skipped, g_xrpic_resets, g_xrpic_presents;
 
 void xrpic_note_frame(const float q[4], const float p[3], float hfov_rad, float vfov_rad) {
     memcpy(g_fq, q, sizeof g_fq);
@@ -100,6 +100,7 @@ void xrpic_present(void *device) {
     IDirect3DSurface9 *bb = NULL;
     D3DSURFACE_DESC d;
     D3DLOCKED_RECT lr;
+    InterlockedIncrement(&g_xrpic_presents);
     if (!g_session_on || !g_have_pose || !dev) return;
     if (!g_scene_this_frame) { g_xrpic_skipped++; return; }   /* menus, films, loading: no copy, the last picture stays */
     g_scene_this_frame = 0;

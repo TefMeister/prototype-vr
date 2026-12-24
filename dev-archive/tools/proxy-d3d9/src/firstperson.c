@@ -21,6 +21,10 @@
 #include <stdlib.h>
 #include "firstperson.h"
 #include "fp_anchor.h"
+#include "xr_picture.h"
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
 
 /* ---- Settings ------------------------------------------------------------------------------------------------- */
 #define FP_SWITCH_FILE   "prototype_firstperson.txt"
@@ -33,6 +37,9 @@
 #define FP_HEIGHT_MAX_M  1.2f
 #define FP_INI           "prototype_vr.ini"
 #define FP_POLL_MS       500u
+#define FP_RING          3          /* his place in the last pictures                                        */
+#define FP_CUT_M         2.0f       /* moved further than this between two pictures: a load or a cut, no delay */
+#define FP_MOVED_M       0.001f
 enum { FP_FIXED = 0, FP_ROOT = 1, FP_EYES = 2 };
 
 float g_fp_up, g_fp_forward, g_fp_side;          /* nudges, camera axes, metres */
@@ -84,8 +91,50 @@ int firstperson_on(void) {
     return g_fp_on;
 }
 
+/* Measured 2026-12-24 (b022, walking 5.2 m/s, about 140 pictures a second): the game moves Alex in steps of about 12 cm every second or
+ * third picture, and its camera follows one picture LATER. The eye went with him at once, his drawn body did not: for one picture in
+ * three the hands were a whole step (12 cm) nearer to the eye and the near plane cut them. So the eye takes the place he had one
+ * picture ago. A cut (over FP_CUT_M) starts afresh. */
+int g_fp_delay = 1;
+static float g_ring[FP_RING][16];            /* [0] = this picture */
+static int g_ring_n;
+static LONG g_both, g_alex_only, g_cam_only, g_pics;
+static float gap(const float *a, const float *b) {
+    return sqrtf((a[12] - b[12]) * (a[12] - b[12]) + (a[13] - b[13]) * (a[13] - b[13]) + (a[14] - b[14]) * (a[14] - b[14]));
+}
+const float *firstperson_alex(const void *go, const float *C) {
+    static const void *who;
+    static LONG tick;
+    static float cam[16];
+    const float *T = go ? fp_object_transform(go) : NULL;
+    if (!T) { g_ring_n = 0; return NULL; }
+    if (go != who || (g_ring_n && gap(T, g_ring[0]) > FP_CUT_M)) g_ring_n = 0;
+    who = go;
+    if (g_ring_n && tick != g_xrpic_presents) {                 /* a new picture: everything one place back */
+        if (C) {
+            const int a = gap(T, g_ring[0]) > FP_MOVED_M, c = gap(C, cam) > FP_MOVED_M;
+            g_pics++; g_both += a && c; g_alex_only += a && !c; g_cam_only += c && !a;
+        }
+        memmove(g_ring[1], g_ring[0], sizeof g_ring - sizeof g_ring[0]);
+        if (g_ring_n < FP_RING) g_ring_n++;
+    } else if (!g_ring_n) {
+        g_ring_n = 1;
+    }
+    tick = g_xrpic_presents;
+    if (C) memcpy(cam, C, sizeof cam);
+    memcpy(g_ring[0], T, sizeof g_ring[0]);
+    int back = g_fp_delay < 0 ? 0 : g_fp_delay;
+    if (back > g_ring_n - 1) back = g_ring_n - 1;
+    return g_ring[back];
+}
+void firstperson_describe_sync(char *out, size_t room) {
+    _snprintf(out, room, "%ld pictures: Alex and the camera moved together in %ld, only Alex in %ld, only the camera in %ld (since last asked)",
+              g_pics, g_both, g_alex_only, g_cam_only);
+    g_pics = g_both = g_alex_only = g_cam_only = 0;
+}
+
 /* the world eye point for the chosen anchor; 1 = found */
-static int eye_world(float e[3]) {
+static int eye_world(float e[3], const float C[16]) {
     void *go = fp_player_object();
     if (!go) return 0;
     if (g_fp_anchor == FP_EYES) {
@@ -96,7 +145,7 @@ static int eye_world(float e[3]) {
         for (int c = 0; c < 3; c++) e[c] = 0.5f * (l[c] + r[c]);
         return 1;
     }
-    const float *T = fp_object_transform(go);
+    const float *T = firstperson_alex(go, C);
     if (!T) return 0;
     for (int c = 0; c < 3; c++) e[c] = T[12 + c] + g_fp_eye_height * T[4 + c] - FP_EYE_FWD_M * T[8 + c];   /* he faces -Z */
     return 1;
@@ -106,7 +155,7 @@ void firstperson_update(const float C[16]) {
     float e[3];
     int used = FP_FIXED;
     g_off[0] = 0.0f; g_off[1] = FP_FIXED_UP_M; g_off[2] = FP_FIXED_FWD_M;
-    if (g_fp_anchor != FP_FIXED && eye_world(e)) {
+    if (g_fp_anchor != FP_FIXED && eye_world(e, C)) {
         float d[3] = { e[0] - C[12], e[1] - C[13], e[2] - C[14] };
         for (int a = 0; a < 3; a++) g_off[a] = d[0] * C[4 * a] + d[1] * C[4 * a + 1] + d[2] * C[4 * a + 2];
         used = g_fp_anchor;

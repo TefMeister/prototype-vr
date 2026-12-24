@@ -6,6 +6,7 @@ Steps:  a b x y menu lclick rclick rest      a press of 0.2 s   (menu:0.8 = held
         ls:X,Y[:SECONDS]  rs:X,Y[:SECONDS]   a stick (-1..1, up = +1), default 0.2 s (a menu row = 0.08); join with + to hold things together: rt+ls:0,1:3
         wait:S   shot:NAME (NAME.jpg into OUT, or the folder of out:DIR)   get:a,b,c   set:name=value   head:Y,P,X,Y,Z   head:off
         call:<any connector command>
+        start      at the title: hold menu (= Start) until the title is gone, up to 6 times (it can miss a press, 2026-12-24)
 Works with the game behind other windows; never touches the real mouse or keyboard. Needs the game running with the mod."""
 import io, os, sys, time
 sys.stdout.reconfigure(errors="replace")   # the game's title carries a letter this console cannot print
@@ -46,6 +47,14 @@ def main(steps):
                 from PIL import Image
                 im = Image.open(io.BytesIO(b.shot_png(0.5))).convert("RGB"); f = os.path.join(out, v + ".jpg"); im.save(f, quality=80)
                 px = list(im.resize((32, 18)).convert("L").tobytes()); print(stamp, "picture", v, im.size, "brightness %.0f" % (sum(px) / len(px))); continue
+            if k == "start":
+                from PIL import Image
+                for i in range(6):
+                    im = Image.open(io.BytesIO(b.shot_png(0.5))).convert("L"); logo = im.crop((170, 150, 470, 210)); white = sum(v > 190 for v in logo.tobytes())
+                    print(stamp, "title" if white > 1500 else "title gone", white)
+                    if white <= 1500 and i: break
+                    b.call(quest("menu:0.9")[1]); time.sleep(3.0)
+                continue
             if k == "get": [print(stamp, n, "=", x) for n, x in b.get(*v.split(",")).items()]; continue
             if k == "set": n, x = v.split("=", 1); print(stamp, "set", n, b.set(n, x)); continue
             if k == "head": line = "head " + v.replace(",", " ")

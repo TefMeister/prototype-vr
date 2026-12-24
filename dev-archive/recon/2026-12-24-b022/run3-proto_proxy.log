@@ -1,0 +1,489 @@
+[18:35:27.755] === Prototype proxy attached: 17 exports, IDirect3D9 wrapper, camera instrument ===
+[18:35:27.755] host process: D:\SteamLibrary\steamapps\common\Prototype\prototypef.exe
+[18:35:27.755] log file: D:\SteamLibrary\steamapps\common\Prototype\proto_proxy.log
+[18:35:27.755] PROXY LOADED — a foreign DLL was allowed into the process.
+[18:35:27.757] real d3d9 loaded from C:\WINDOWS\system32\d3d9.dll (module 71740000), Direct3DCreate9 = 717C1610
+[18:35:27.757] forwarding table built: 16 of 16 resolved
+[18:35:27.814] Direct3DCreate9(SDKVersion=32) called  <-- THE GAME REACHED D3D9 INIT
+[18:35:27.880]   forwarded; the real Direct3DCreate9 returned 04122800
+[18:35:27.880] returning OUR IDirect3D9 14EC4BE8 wrapping the real 04122800. Nothing was written into a shared vtable, so no other hook is ahead of us and none is disturbed - the Steam overlay's hook still runs, layered below every one of our forwarders.
+[18:35:27.895] IDirect3D9::CreateDevice (through OUR wrapper): Adapter=0 DeviceType=1 hFocusWindow=00510B02 BehaviorFlags=0x44  (not a pure device)
+[18:35:27.895]   pp: 1280x720 windowed=1 swapeffect=1 autoDS=1 refresh=0 presentInterval=0x80000000
+[18:35:27.956]   -> hr=0x00000000 device=155C5D80
+[18:35:27.956] CAMHUNT: display is 1280x720, aspect 1.7778 - signatures whose |ys/xs| matches that will be marked. The camera is almost always the one that does.
+[18:35:27.956] CAMHUNT: SetVertexShaderConstantF hooked at device vtable slot 94 (real=7185FCF0). Scanning EVERY register window for a projection - no register is assumed.
+[18:35:27.956] HEADPOSE markers: 3 of 3 hooks in (WorldToScreen, SphereVisible, GetWorldPlane = the world's culling). Numpad . switches them off/on.
+[18:35:27.956] HANDS: the skin hook is in (acts only with prototype_hands.txt)
+[18:35:27.956] HEADPOSE: installed on 107545A0 (engine at 10000000). Numpad 4/6 turn, 8/2 look, 1/3 and 7/9 move, 5 reset, 0 picks which View. Nothing is written until the first key.
+[18:35:27.956] BRIDGE: 0ut-0f-f0cus installed on prototypeenginef.dll (4 hooks): keys and mouse reach the game behind other windows
+[18:35:27.956] PAD: 2 of 2 pad functions of the engine go through us
+[18:35:27.956] BRIDGE: MCP Game Bridge 0.1.0 started: pipe mcp-game-bridge-24796
+[18:35:27.957] BRIDGE: bridge 0.1.0 listening on pipe mcp-game-bridge-24796 (host prototype-vr proxy-d3d9)
+[18:35:35.144] RESET: the game resets the device (1280x720 windowed=1) on thread 15576 ...
+[18:35:35.152] RESET: done, hr=0x00000000
+[18:35:40.075] VS upload ranges in the last 5000 ms (start+count:n): c0+128:841 c128+128:841 c0+5:7652 c6+2:4009 c6+1:1000
+[18:35:40.075]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:35:40.075]     NOTHING perspective-shaped seen yet in 14343 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:35:45.075] VS upload ranges in the last 5000 ms (start+count:n): c0+128:179 c128+128:179 c0+5:4103 c6+2:1881 c6+1:468
+[18:35:45.075]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:35:45.075]     NOTHING perspective-shaped seen yet in 21153 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:35:50.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:874
+[18:35:50.071]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:35:50.071]     NOTHING perspective-shaped seen yet in 22027 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:35:55.072] VS upload ranges in the last 5000 ms (start+count:n): c0+5:875
+[18:35:55.072]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:35:55.072]     NOTHING perspective-shaped seen yet in 22902 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:00.072] VS upload ranges in the last 5000 ms (start+count:n): c0+5:1554 c6+2:174
+[18:36:00.072]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:00.072]     NOTHING perspective-shaped seen yet in 24630 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:04.388] PAD: Quest 0x10 -> pad 0x0010 (menu, paused or loading)
+[18:36:04.685] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:05.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:4955 c6+2:1653 c6+1:2464
+[18:36:05.074]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:05.074]     NOTHING perspective-shaped seen yet in 33702 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:08.835] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:09.029] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:10.075] VS upload ranges in the last 5000 ms (start+count:n): c0+5:24078 c6+2:12496 c6+1:16263
+[18:36:10.075]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:10.075]     NOTHING perspective-shaped seen yet in 86539 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:12.183] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:12.383] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:15.076] VS upload ranges in the last 5000 ms (start+count:n): c0+5:20898 c6+2:8683 c6+1:2896 c7+1:209
+[18:36:15.076]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:15.076]     NOTHING perspective-shaped seen yet in 119225 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:17.591] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:17.790] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:20.072] VS upload ranges in the last 5000 ms (start+count:n): c0+5:36116 c6+2:6904 c7+1:45
+[18:36:20.072]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:20.072]     NOTHING perspective-shaped seen yet in 162290 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:21.499] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:21.699] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:23.351] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:23.540] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:25.072] VS upload ranges in the last 5000 ms (start+count:n): c0+5:33558 c6+2:6420 c6+1:515
+[18:36:25.072]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:25.072]     NOTHING perspective-shaped seen yet in 202783 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:25.214] XR: prototype_headset.txt found - the headset drives the head pose
+[18:36:25.214] HEADPOSE: scene View #1 = 0E00C300 (camera 0E5F23D0, hfov 80.00 deg)
+[18:36:25.214] FIRSTPERSON: ON - prototype_firstperson.txt is there (anchor 1: 0 fixed, 1 Alex + eye height, 2 his eye joints); eye height 0.45 m above his hips (0.45 shoulders, 0.67 eyes)
+[18:36:25.214] FIRSTPERSON: eye from Alex + eye height: 0.00 0.36 4.07 m in the camera's axes
+[18:36:25.215] HANDS: ON - prototype_hands.txt is there (needs first person and the headset)
+[18:36:25.215] HEADPOSE: scene View #2 = 0E00CC50 (camera 0E5F23D0, hfov 80.00 deg)
+[18:36:25.215] XR: world scale 1.00 (head and hand movement divided by it; [vr] WorldScale, xr.scale live)
+[18:36:25.215] HEADPOSE: scene View #3 = 0E0358B0 (camera 0E5F23D0, hfov 80.00 deg)
+[18:36:25.215] PAD: Quest controllers as an Xbox pad ON; walk where the head looks 1, stick up/down to the game 0, thumb rest = D-pad 1, the game's own camera turns held off 1
+[18:36:25.215] XR: headset thread started; head movement moves the camera
+[18:36:25.215] XR: no msvcp140.dll loaded yet - the runtime will bring its own
+[18:36:25.215] XR: step 1: runtime for this game only: C:\Program Files\Virtual Desktop Streamer\OpenXR\virtualdesktop-openxr-32.json
+[18:36:25.217] XR: step 2: xrCreateInstance ...
+[18:36:25.251] XR: steps 2-4 ok: instance, headset system, D3D11 requirements
+[18:36:25.339] XR: step 5: own D3D11 device ok (adapter matched)
+[18:36:25.339] XR: step 6: xrCreateSession ...
+[18:36:25.362] XR: hands: controllers ON (grip poses, 5 of 5 controller families accepted)
+[18:36:25.362] PAD: buttons per family (3 all, 2 no thumb rest, 1 hands only, 0 refused): simple 3, touch 3, index 3, vive 3, wmr 3
+[18:36:25.362] XRPIC: swapchain format B8G8R8A8_UNORM_SRGB
+[18:36:25.362] XR: session created; waiting for the runtime to start it
+[18:36:25.362] XR: session running
+[18:36:25.435] XR: RECENTRED: heading 0.0 deg is now forward; start position taken now
+[18:36:25.435] XR: start position 0.000 -1.225 0.000 m
+[18:36:25.436] XR: head forward (-0.000 -0.000 1.000) in camera axes, offset +0.000 +0.000 -0.000 m | frames 1, poses 1
+[18:36:25.436] XRPIC: game pictures copied 0 (skipped, no scene 0; device resets 1), sent to the headset 0, frames with the picture 0 (0x0)
+[18:36:25.438] XRPIC: copying the game's 1280x720 picture for the headset
+[18:36:25.448] XR: the head jumped 1.22 m between two frames: taking the start place and heading again
+[18:36:25.448] XR: RECENTRED: heading -0.0 deg is now forward; start position taken now
+[18:36:25.448] XR: start position -0.004 -0.001 -0.001 m
+[18:36:25.448] XRPIC: swapchain 1280x720, 3 images: the game's picture goes to the headset
+[18:36:26.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 63, poses 63
+[18:36:27.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 135, poses 135
+[18:36:28.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 207, poses 207
+[18:36:29.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 279, poses 279
+[18:36:30.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:15010 c6+2:5318 c6+1:2150
+[18:36:30.074]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:30.074]     NOTHING perspective-shaped seen yet in 225261 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:30.441] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 351, poses 351
+[18:36:30.441] XRPIC: game pictures copied 876 (skipped, no scene 0; device resets 2), sent to the headset 350, frames with the picture 349 (1280x720)
+[18:36:31.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 423, poses 423
+[18:36:32.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 495, poses 495
+[18:36:33.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 567, poses 567
+[18:36:34.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.001 m | frames 639, poses 639
+[18:36:35.073] VS upload ranges in the last 5000 ms (start+count:n): c0+5:13511 c6+2:4702 c6+1:2298
+[18:36:35.074]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:35.074]     NOTHING perspective-shaped seen yet in 245772 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:35.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.001 +0.000 m | frames 711, poses 711
+[18:36:35.441] XRPIC: game pictures copied 1751 (skipped, no scene 0; device resets 2), sent to the headset 710, frames with the picture 709 (1280x720)
+[18:36:36.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 783, poses 783
+[18:36:37.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 855, poses 855
+[18:36:37.702] PAD: Quest 0x01 -> pad 0x1000 (in play)
+[18:36:37.903] PAD: Quest 0x00 -> pad 0x0000 (in play)
+[18:36:38.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 +0.000 -0.000 m | frames 927, poses 927
+[18:36:39.442] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 999, poses 999
+[18:36:40.075] VS upload ranges in the last 5000 ms (start+count:n): c0+5:9300 c6+2:3268 c6+1:1589
+[18:36:40.076]     distinct-signature table: 0/24 slots used, 0 dropped
+[18:36:40.076]     NOTHING perspective-shaped seen yet in 259929 uploads. If this persists into gameplay, the projection is not travelling through SetVertexShaderConstantF at all - which is itself the finding.
+[18:36:40.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 1071, poses 1071
+[18:36:40.442] XRPIC: game pictures copied 2239 (skipped, no scene 387; device resets 2), sent to the headset 911, frames with the picture 1069 (1280x720)
+[18:36:41.441] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 1143, poses 1143
+[18:36:42.443] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 1215, poses 1215
+[18:36:43.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 1287, poses 1287
+[18:36:44.052] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:44.243] PAD: Quest 0x00 -> pad 0x0000 (in play)
+[18:36:44.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 1359, poses 1359
+[18:36:44.520] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261301 uploads seen so far):
+[18:36:44.521]     signature xs=0.008453 ys=-0.009460   seen at: c1
+[18:36:44.521]     [    0.008453     0.999955    -0.004269     0.000000]
+[18:36:44.521]     [    0.871326    -0.009460    -0.490614     0.000000]
+[18:36:44.521]     [  -72.586311    15.156205   508.969696     1.000000]
+[18:36:44.521]     [    0.006905     0.003912    -0.000574     0.000000]
+[18:36:44.521]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.529] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261303 uploads seen so far):
+[18:36:44.529]     signature xs=-0.004186 ys=-0.003939   seen at: c1
+[18:36:44.529]     [   -0.004186    -0.007150    -0.000201     0.000000]
+[18:36:44.529]     [    0.007115    -0.003939    -0.000410     0.000000]
+[18:36:44.529]     [    1.007913    -0.019719     0.535149     1.000000]
+[18:36:44.529]     [   -0.271842     0.948172    -0.164532     0.000000]
+[18:36:44.529]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.534] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261305 uploads seen so far):
+[18:36:44.534]     signature xs=0.847824 ys=-0.023906   seen at: c1
+[18:36:44.534]     [    0.847824     0.316856     0.425203     0.000000]
+[18:36:44.534]     [    0.455299    -0.023906    -0.890018     0.000000]
+[18:36:44.534]     [ -123.301483    22.117733   353.869751     1.000000]
+[18:36:44.534]     [   -0.001139     0.001673    -0.001823     0.000000]
+[18:36:44.534]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.534] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261307 uploads seen so far):
+[18:36:44.534]     signature xs=-0.004686 ys=-0.023035   seen at: c1
+[18:36:44.534]     [   -0.004686     0.999614    -0.027399     0.000000]
+[18:36:44.534]     [    0.412028    -0.023035    -0.910880     0.000000]
+[18:36:44.534]     [  -98.939056    21.326752   387.997192     1.000000]
+[18:36:44.534]     [    0.003303     0.007503    -0.000337     0.000000]
+[18:36:44.534]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.534] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261308 uploads seen so far):
+[18:36:44.534]     signature xs=0.014279 ys=0.017894   seen at: c1
+[18:36:44.534]     [    0.014279     0.999840    -0.010786     0.000000]
+[18:36:44.534]     [   -0.792158     0.017894     0.610054     0.000000]
+[18:36:44.534]     [  -92.262444    15.439219   517.668091     1.000000]
+[18:36:44.534]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.534]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261335 uploads seen so far):
+[18:36:44.535]     signature xs=-0.015457 ys=0.038142   seen at: c1
+[18:36:44.535]     [   -0.015457    -0.003509    -0.001782     0.000000]
+[18:36:44.535]     [   -0.031464     0.038142     0.000279     0.000000]
+[18:36:44.535]     [    0.835627    -0.521909     0.538163     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261336 uploads seen so far):
+[18:36:44.535]     signature xs=-0.012497 ys=-0.046242   seen at: c1
+[18:36:44.535]     [   -0.012497    -0.010559    -0.001683     0.000000]
+[18:36:44.535]     [    0.007664    -0.046242     0.000329     0.000000]
+[18:36:44.535]     [   -2.675476     0.173058     0.576565     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261337 uploads seen so far):
+[18:36:44.535]     signature xs=-0.005489 ys=0.046428   seen at: c1
+[18:36:44.535]     [   -0.005489    -0.010800    -0.001733     0.000000]
+[18:36:44.535]     [   -0.002610     0.046428    -0.000397     0.000000]
+[18:36:44.535]     [    3.727106     0.623342     0.523849     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261338 uploads seen so far):
+[18:36:44.535]     signature xs=-0.017548 ys=0.035855   seen at: c1
+[18:36:44.535]     [   -0.017548     0.000715    -0.001671     0.000000]
+[18:36:44.535]     [   -0.029040     0.035855     0.000452     0.000000]
+[18:36:44.535]     [    2.187857     1.305189     0.517037     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261339 uploads seen so far):
+[18:36:44.535]     signature xs=-0.014878 ys=-0.022162   seen at: c1
+[18:36:44.535]     [   -0.014878    -0.010921    -0.001652     0.000000]
+[18:36:44.535]     [    0.041447    -0.022162    -0.000320     0.000000]
+[18:36:44.535]     [   -1.403852    -2.170044     0.588170     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261340 uploads seen so far):
+[18:36:44.535]     signature xs=-0.022974 ys=-0.039150   seen at: c1
+[18:36:44.535]     [   -0.022974    -0.003088    -0.001571     0.000000]
+[18:36:44.535]     [    0.024975    -0.039150    -0.000407     0.000000]
+[18:36:44.535]     [   -2.448557    -2.764006     0.601985     1.000000]
+[18:36:44.535]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.535]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.535] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261341 uploads seen so far):
+[18:36:44.535]     signature xs=-0.015809 ys=-0.006094   seen at: c1
+[18:36:44.535]     [   -0.015809     0.002478    -0.001693     0.000000]
+[18:36:44.536]     [   -0.044804    -0.006094     0.000578     0.000000]
+[18:36:44.536]     [    0.065010     2.628689     0.553557     1.000000]
+[18:36:44.536]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.536]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.536] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261342 uploads seen so far):
+[18:36:44.536]     signature xs=-0.013911 ys=-0.001141   seen at: c1
+[18:36:44.536]     [   -0.013911    -0.003158    -0.001604     0.000000]
+[18:36:44.536]     [    0.047551    -0.001141    -0.000579     0.000000]
+[18:36:44.536]     [    1.022268    -1.081013     0.537565     1.000000]
+[18:36:44.536]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.536]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.536] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261343 uploads seen so far):
+[18:36:44.536]     signature xs=-0.013911 ys=-0.049304   seen at: c1
+[18:36:44.536]     [   -0.013911    -0.003158    -0.001604     0.000000]
+[18:36:44.536]     [    0.008257    -0.049304     0.000036     0.000000]
+[18:36:44.536]     [    1.023933     1.087969     0.531535     1.000000]
+[18:36:44.536]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.536]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.537] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261344 uploads seen so far):
+[18:36:44.537]     signature xs=-0.004577 ys=0.004158   seen at: c1
+[18:36:44.537]     [   -0.004577     0.004411    -0.001780     0.000000]
+[18:36:44.537]     [   -0.047359     0.004158     0.000187     0.000000]
+[18:36:44.537]     [    0.964674     1.676536     0.550968     1.000000]
+[18:36:44.537]     [   -0.006279    -0.004920     0.000544     0.000000]
+[18:36:44.537]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.537] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261345 uploads seen so far):
+[18:36:44.537]     signature xs=-0.025116 ys=-0.023634   seen at: c1
+[18:36:44.537]     [   -0.025116    -0.042902    -0.000201     0.000000]
+[18:36:44.537]     [    0.042691    -0.023634    -0.000410     0.000000]
+[18:36:44.537]     [    0.738340     0.322145     0.535149     1.000000]
+[18:36:44.537]     [   -0.271842     0.948172    -0.164532     0.000000]
+[18:36:44.537]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.538] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261396 uploads seen so far):
+[18:36:44.538]     signature xs=-0.030913 ys=-0.019258   seen at: c1
+[18:36:44.538]     [   -0.030913    -0.007018    -0.001782     0.000000]
+[18:36:44.538]     [    0.093708    -0.019258    -0.000547     0.000000]
+[18:36:44.538]     [    0.405937    -0.689121     0.537566     1.000000]
+[18:36:44.538]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.538]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.538] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261397 uploads seen so far):
+[18:36:44.538]     signature xs=-0.030913 ys=0.076284   seen at: c1
+[18:36:44.538]     [   -0.030913    -0.007018    -0.001782     0.000000]
+[18:36:44.538]     [   -0.062927     0.076284     0.000279     0.000000]
+[18:36:44.538]     [    0.362118    -0.955726     0.538163     1.000000]
+[18:36:44.538]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.538]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.538] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261398 uploads seen so far):
+[18:36:44.538]     signature xs=-0.024994 ys=-0.092484   seen at: c1
+[18:36:44.538]     [   -0.024994    -0.021119    -0.001683     0.000000]
+[18:36:44.538]     [    0.015328    -0.092484     0.000329     0.000000]
+[18:36:44.538]     [   -6.660088     0.434209     0.576565     1.000000]
+[18:36:44.538]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.538]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.538] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261399 uploads seen so far):
+[18:36:44.538]     signature xs=-0.010977 ys=0.092856   seen at: c1
+[18:36:44.538]     [   -0.010977    -0.021600    -0.001733     0.000000]
+[18:36:44.538]     [   -0.005221     0.092856    -0.000397     0.000000]
+[18:36:44.538]     [    6.145077     1.334776     0.523849     1.000000]
+[18:36:44.539]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.539]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.539] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261400 uploads seen so far):
+[18:36:44.539]     signature xs=-0.035097 ys=0.071710   seen at: c1
+[18:36:44.539]     [   -0.035097     0.001429    -0.001671     0.000000]
+[18:36:44.539]     [   -0.058080     0.071710     0.000452     0.000000]
+[18:36:44.539]     [    3.066578     2.698470     0.517037     1.000000]
+[18:36:44.539]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.539]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.539] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261401 uploads seen so far):
+[18:36:44.539]     signature xs=-0.029756 ys=-0.044325   seen at: c1
+[18:36:44.539]     [   -0.029756    -0.021842    -0.001652     0.000000]
+[18:36:44.539]     [    0.082894    -0.044325    -0.000320     0.000000]
+[18:36:44.539]     [   -4.116840    -4.251995     0.588170     1.000000]
+[18:36:44.539]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.539]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.539] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261402 uploads seen so far):
+[18:36:44.539]     signature xs=-0.031618 ys=-0.012188   seen at: c1
+[18:36:44.539]     [   -0.031618     0.004956    -0.001693     0.000000]
+[18:36:44.539]     [   -0.089608    -0.012188     0.000578     0.000000]
+[18:36:44.539]     [   -1.179115     5.345470     0.553557     1.000000]
+[18:36:44.539]     [    0.019820     0.045019    -0.000337     0.000000]
+[18:36:44.539]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:44.539] PERSPECTIVE-SHAPED 4x4 at c1, layout R (261408 uploads seen so far):
+[18:36:44.539]     signature xs=-0.050233 ys=-0.047268   seen at: c1
+[18:36:44.539]     [   -0.050233    -0.085805    -0.000201     0.000000]
+[18:36:44.539]     [    0.085381    -0.047268    -0.000410     0.000000]
+[18:36:44.539]     [    0.167545     0.732384     0.535149     1.000000]
+[18:36:44.539]     [   -0.271842     0.948172    -0.164532     0.000000]
+[18:36:44.539]     reading: w-from-z = +1 -> clip.w = +view.z, LEFT-handed.
+[18:36:45.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:2047 c6+2:60 c6+1:1 c0+4:3623 c0+13:96 c13+11:37 c14+5:28 c8+5:18 c0+9:22 c0+40:8 c40+5:8 c0+8:64 c0+49:36 c0+44:327 c0+23:36 c0+25:22 c0+19:12 c23+1:6 c0+17:6 c17+1:10 c0+33:6 c29+9:6 c37+1:8 c0+32:6 c29+1:6 c0+29:285 c0+31:35 c0+26:6 c26+11:6 c31+2:6 c0+11:6 c0+48:12 c48+5:12 c0+51:103 c51+4:103 c25+1:12 c0+14:6 c11+4:6 c0+37:2 c13+1:3 c15+1:4 c0+22:4
+[18:36:45.071] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 R -0.021955 0.185712 -8.4588 n=201] [c5 R 0.023958 0.029071 1.2134 n=6]
+[18:36:45.071]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:36:45.071]     distinct-signature table: 24/24 slots used, 87 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:36:45.443] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 1431, poses 1431
+[18:36:45.443] XRPIC: game pictures copied 2250 (skipped, no scene 1146; device resets 2), sent to the headset 917, frames with the picture 1429 (1280x720)
+[18:36:46.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 1503, poses 1503
+[18:36:47.403] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:36:47.431] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 -0.000 m | frames 1574, poses 1574
+[18:36:47.609] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:36:48.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 1647, poses 1647
+[18:36:49.443] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 1719, poses 1719
+[18:36:50.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:182702 c0+4:581244 c0+13:62687 c13+11:19433 c14+5:17902 c8+5:17158 c0+9:15603 c0+40:7676 c40+5:1632 c0+8:12513 c0+49:13435 c0+44:70537 c0+23:4978 c0+25:2954 c0+19:2290 c23+1:830 c0+17:830 c17+1:1811 c0+33:827 c29+9:827 c37+1:2400 c0+32:442 c29+1:442 c0+29:79078 c0+31:14867 c0+26:2489 c26+11:2489 c31+2:830 c0+11:1166 c0+48:1878 c48+5:1878 c0+51:29885 c51+4:29885 c25+1:1118 c0+14:592 c11+4:592 c0+37:936 c13+1:830 c15+1:2148 c0+22:1746 c32+5:6044 c0+38:19570 c0+7:8598 other:11440
+[18:36:50.071] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 R 0.130051 0.027068 0.2081 n=87542] [c5 R -0.710349 0.059658 -0.0840 n=80593] [c0 R 1.600963 2.846157 1.7778 n=275 <<<CAMERA?] [c34 R 0.954000 20.166275 21.1387 n=282]
+[18:36:50.071]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:36:50.071]     distinct-signature table: 24/24 slots used, 159162 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:36:50.444] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 1791, poses 1791
+[18:36:50.444] XRPIC: game pictures copied 2250 (skipped, no scene 1989; device resets 2), sent to the headset 917, frames with the picture 1789 (1280x720)
+[18:36:51.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 +0.000 m | frames 1863, poses 1863
+[18:36:52.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 1935, poses 1935
+[18:36:53.444] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 2007, poses 2007
+[18:36:54.434] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 2078, poses 2078
+[18:36:55.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:78569 c6+2:2887 c6+1:4329 c0+4:842739 c0+13:147129 c13+11:35931 c14+5:42617 c8+5:42951 c0+9:29848 c0+40:14633 c40+5:1740 c0+8:19085 c0+49:16977 c0+44:23379 c0+23:5100 c0+25:3400 c0+19:4250 c23+1:850 c0+17:850 c17+1:850 c0+33:850 c29+9:850 c0+32:707 c29+1:707 c0+29:59080 c0+31:23445 c0+26:8336 c26+11:8336 c31+2:850 c0+11:2443 c0+48:3135 c48+5:3135 c0+51:55672 c51+4:55672 c25+1:877 c0+14:928 c11+4:928 c0+37:4849 c13+1:849 c15+1:9976 c0+22:936 c32+5:12893 c0+38:50536 c0+7:22806 other:53116
+[18:36:55.071] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c5 R 0.113759 -0.149568 -1.3148 n=40853] [c1 C -0.091420 -0.070451 0.7706 n=59672] [c34 R 151.230301 1.000000 0.0066 n=2097] [c28 R 18.296013 -117.890640 -6.4435 n=2152] [c0 R 1.263267 2.245808 1.7778 n=1003 <<<CAMERA?]
+[18:36:55.071]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:36:55.071]     distinct-signature table: 24/24 slots used, 264939 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:36:55.440] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 2150, poses 2150
+[18:36:55.441] XRPIC: game pictures copied 2250 (skipped, no scene 2836; device resets 2), sent to the headset 917, frames with the picture 2148 (1280x720)
+[18:36:56.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 +0.000 m | frames 2222, poses 2222
+[18:36:57.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 2294, poses 2294
+[18:36:58.442] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 2366, poses 2366
+[18:36:59.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 2438, poses 2438
+[18:37:00.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:148283 c6+2:15545 c6+1:3524 c0+4:901660 c0+13:56583 c13+11:19779 c14+5:14821 c8+5:30587 c0+9:17826 c0+40:7120 c40+5:2820 c0+8:20710 c0+49:12547 c0+44:48600 c0+23:4332 c0+25:2888 c0+19:3610 c23+1:722 c0+17:722 c17+1:722 c0+33:722 c29+9:722 c0+32:722 c29+1:722 c0+29:112177 c0+31:18770 c0+26:1750 c26+11:1750 c31+2:722 c0+11:2846 c0+48:4267 c48+5:4267 c0+51:50654 c51+4:50654 c25+1:1444 c0+14:1746 c11+4:1486 c0+37:6521 c13+1:723 c15+1:1712 c0+22:1404 c32+5:4300 c0+38:12963 c0+7:33807 other:35765
+[18:37:00.071] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c0 R 1.191754 2.118673 1.7778 n=2478 <<<CAMERA?] [c5 R -0.253895 0.003096 -0.0122 n=59327] [c1 C 0.007204 -0.012730 -1.7671 n=70309 <<<CAMERA?] [c28 R 18.296013 -117.890640 -6.4435 n=8609] [c3 C -137.425461 0.678889 -0.0049 n=260] [c34 R 155.550766 1.000000 0.0064 n=270]
+[18:37:00.071]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:37:00.071]     distinct-signature table: 24/24 slots used, 406192 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:00.442] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 -0.000 m | frames 2510, poses 2510
+[18:37:00.443] XRPIC: game pictures copied 2814 (skipped, no scene 2982; device resets 2), sent to the headset 1213, frames with the picture 2508 (1280x720)
+[18:37:01.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 2582, poses 2582
+[18:37:02.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 2654, poses 2654
+[18:37:03.442] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 2726, poses 2726
+[18:37:04.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 2798, poses 2798
+[18:37:05.073] VS upload ranges in the last 5000 ms (start+count:n): c0+5:150376 c6+2:21746 c6+1:4865 c0+4:853234 c0+13:45827 c13+11:17832 c14+5:11527 c8+5:27959 c0+9:15000 c0+40:5100 c40+5:2594 c0+8:19506 c0+49:12098 c0+44:47502 c0+23:4164 c0+25:2776 c0+19:3470 c23+1:694 c0+17:694 c17+1:694 c0+33:694 c29+9:694 c0+32:694 c29+1:694 c0+29:104737 c0+31:16440 c0+26:977 c26+11:977 c31+2:694 c0+11:2776 c0+48:4161 c48+5:4161 c0+51:48915 c51+4:48915 c25+1:1388 c0+14:1388 c11+4:1388 c0+37:5083 c13+1:694 c15+1:752 c0+22:1444 c32+5:2506 c0+38:9936 c0+7:31025 other:28018
+[18:37:05.073] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 C 0.007222 -0.012762 -1.7671 n=60247 <<<CAMERA?] [c5 R -0.025098 -0.017377 0.6924 n=55435] [c0 R 1.191754 2.118673 1.7778 n=1032 <<<CAMERA?] [c28 R 18.296013 -117.890640 -6.4435 n=8405] [c34 R 140.850128 1.000000 0.0071 n=24]
+[18:37:05.073]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:37:05.073]     distinct-signature table: 24/24 slots used, 531335 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:05.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 2870, poses 2870
+[18:37:05.442] XRPIC: game pictures copied 3509 (skipped, no scene 2982; device resets 2), sent to the headset 1573, frames with the picture 2868 (1280x720)
+[18:37:05.521] PAD: Quest 0x10 -> pad 0x0010 (in play)
+[18:37:05.793] PAD: Quest 0x00 -> pad 0x0000 (in play)
+[18:37:06.436] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 2941, poses 2941
+[18:37:07.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3013, poses 3013
+[18:37:08.436] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 3085, poses 3085
+[18:37:09.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset +0.000 +0.000 -0.000 m | frames 3157, poses 3157
+[18:37:10.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:208665 c6+2:47528 c6+1:7274 c0+4:151526 c0+13:9589 c13+11:3695 c14+5:2646 c8+5:5319 c0+9:2895 c0+40:882 c40+5:378 c0+8:3402 c0+49:2339 c0+44:9052 c0+23:756 c0+25:504 c0+19:630 c23+1:126 c0+17:126 c17+1:126 c0+33:126 c29+9:126 c0+32:126 c29+1:126 c0+29:19109 c0+31:3010 c0+26:188 c26+11:188 c31+2:126 c0+11:504 c0+48:630 c48+5:630 c0+51:8946 c51+4:8946 c25+1:252 c0+14:252 c11+4:252 c0+37:1134 c13+1:126 c0+22:252 c32+5:504 c0+38:2851 c0+7:5629 other:5877
+[18:37:10.074] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 C 0.007138 -0.012610 -1.7667 n=9814 <<<CAMERA?] [c5 R -0.025098 -0.017377 0.6924 n=9562] [c34 R 140.708466 1.000000 0.0071 n=138] [c0 R 1.191754 2.118673 1.7778 n=187 <<<CAMERA?] [c28 R 18.296013 -117.890640 -6.4435 n=1471]
+[18:37:10.074]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:37:10.074]     distinct-signature table: 24/24 slots used, 552507 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:10.438] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3229, poses 3229
+[18:37:10.439] XRPIC: game pictures copied 4363 (skipped, no scene 2982; device resets 2), sent to the headset 1932, frames with the picture 3227 (1280x720)
+[18:37:11.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3301, poses 3301
+[18:37:12.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3373, poses 3373
+[18:37:13.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3445, poses 3445
+[18:37:14.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 3517, poses 3517
+[18:37:15.075] VS upload ranges in the last 5000 ms (start+count:n): c0+5:223789 c6+2:53375 c6+1:7875
+[18:37:15.075]     distinct-signature table: 24/24 slots used, 552507 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:15.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3589, poses 3589
+[18:37:15.438] XRPIC: game pictures copied 5238 (skipped, no scene 2982; device resets 2), sent to the headset 2291, frames with the picture 3587 (1280x720)
+[18:37:16.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 3661, poses 3661
+[18:37:17.438] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 3733, poses 3733
+[18:37:18.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.001 m | frames 3805, poses 3805
+[18:37:19.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 3877, poses 3877
+[18:37:20.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:223535 c6+2:53314 c6+1:7866
+[18:37:20.071]     distinct-signature table: 24/24 slots used, 552507 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:20.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 3949, poses 3949
+[18:37:20.439] XRPIC: game pictures copied 6113 (skipped, no scene 2982; device resets 2), sent to the headset 2651, frames with the picture 3947 (1280x720)
+[18:37:21.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4021, poses 4021
+[18:37:22.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4093, poses 4093
+[18:37:23.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4165, poses 4165
+[18:37:24.439] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4237, poses 4237
+[18:37:25.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:223802 c6+2:53381 c6+1:7876
+[18:37:25.071]     distinct-signature table: 24/24 slots used, 552507 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:25.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4309, poses 4309
+[18:37:25.443] XRPIC: game pictures copied 6988 (skipped, no scene 2982; device resets 2), sent to the headset 3011, frames with the picture 4307 (1280x720)
+[18:37:26.142] PAD: Quest 0x04 -> pad 0x2000 (menu, paused or loading)
+[18:37:26.340] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:37:26.441] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 4381, poses 4381
+[18:37:27.443] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 4453, poses 4453
+[18:37:28.442] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4525, poses 4525
+[18:37:29.443] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4597, poses 4597
+[18:37:29.886] PAD: Quest 0x10 -> pad 0x0010 (in play)
+[18:37:30.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:163201 c6+2:30032 c6+1:5652 c0+4:613151 c0+13:42627 c13+11:16814 c14+5:11704 c8+5:21157 c0+9:12044 c0+40:4099 c40+5:1578 c0+8:14434 c0+49:9676 c0+44:33945 c0+23:3156 c0+25:2104 c0+19:2630 c23+1:526 c0+17:526 c17+1:526 c0+33:526 c29+9:526 c0+32:526 c29+1:526 c0+29:77006 c0+31:12277 c0+26:1118 c26+11:1118 c31+2:526 c0+11:1822 c0+48:2630 c48+5:2630 c0+51:36456 c51+4:36456 c25+1:1052 c0+14:1052 c11+4:1052 c0+37:4585 c13+1:526 c0+22:1094 c32+5:2521 c0+38:10652 c0+7:22937 other:25323
+[18:37:30.071] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 C 0.007350 -0.012991 -1.7674 n=41815 <<<CAMERA?] [c5 R -0.018320 0.004465 -0.2437 n=37396] [c28 R 57.281792 -117.890640 -2.0581 n=6176] [c0 R 1.191754 2.118673 1.7778 n=581 <<<CAMERA?] [c34 R 134.578339 1.000000 0.0074 n=996]
+[18:37:30.071]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:37:30.071]     distinct-signature table: 24/24 slots used, 639471 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:30.180] PAD: Quest 0x00 -> pad 0x0000 (in play)
+[18:37:30.430] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 +0.000 m | frames 4668, poses 4668
+[18:37:30.430] XRPIC: game pictures copied 7735 (skipped, no scene 2982; device resets 2), sent to the headset 3366, frames with the picture 4666 (1280x720)
+[18:37:31.442] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4741, poses 4741
+[18:37:32.431] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 4812, poses 4812
+[18:37:33.433] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 4884, poses 4884
+[18:37:34.433] XR: head forward (-0.000 0.006 1.000) in camera axes, offset +0.000 -0.001 +0.000 m | frames 4956, poses 4956
+[18:37:35.073] VS upload ranges in the last 5000 ms (start+count:n): c0+5:218986 c6+2:51626 c6+1:7686 c0+4:52191 c0+13:4416 c13+11:1794 c14+5:1104 c8+5:1702 c0+9:1058 c0+40:322 c40+5:138 c0+8:1288 c0+49:683 c0+44:2702 c0+23:276 c0+25:184 c0+19:230 c23+1:46 c0+17:46 c17+1:46 c0+33:46 c29+9:46 c0+32:46 c29+1:46 c0+29:6808 c0+31:913 c0+26:46 c26+11:46 c31+2:46 c0+11:138 c0+48:230 c48+5:230 c0+51:3128 c51+4:3128 c25+1:92 c0+14:92 c11+4:92 c0+37:322 c13+1:46 c0+22:92 c32+5:184 c0+38:874 c0+7:1678 other:2576
+[18:37:35.073] LIVE perspective signatures this period (reg layout xs ys ys/xs n): [c1 C 0.007430 -0.013132 -1.7675 n=3910 <<<CAMERA?] [c5 R -0.018320 0.004465 -0.2437 n=3128] [c34 R 134.578308 1.000000 0.0074 n=138] [c0 R 1.191754 2.118673 1.7778 n=92 <<<CAMERA?] [c28 R 18.296013 -117.890640 -6.4435 n=337]
+[18:37:35.073]     entries marked <<<CAMERA? have |ys/xs| within 1% of the display aspect 1.7778 (1280x720). A shadow pass is usually square (ratio 1.0).
+[18:37:35.074]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:35.432] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 5028, poses 5028
+[18:37:35.433] XRPIC: game pictures copied 8610 (skipped, no scene 2982; device resets 2), sent to the headset 3726, frames with the picture 5026 (1280x720)
+[18:37:36.433] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 5100, poses 5100
+[18:37:37.433] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 5172, poses 5172
+[18:37:38.434] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 5244, poses 5244
+[18:37:39.434] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 5316, poses 5316
+[18:37:40.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222916 c6+2:53375 c6+1:7875
+[18:37:40.074]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:40.434] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 5388, poses 5388
+[18:37:40.434] XRPIC: game pictures copied 9485 (skipped, no scene 2982; device resets 2), sent to the headset 4086, frames with the picture 5386 (1280x720)
+[18:37:41.434] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 +0.000 -0.000 m | frames 5460, poses 5460
+[18:37:42.435] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 5532, poses 5532
+[18:37:43.433] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 5604, poses 5604
+[18:37:44.433] XR: head forward (0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 5676, poses 5676
+[18:37:45.075] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222916 c6+2:53375 c6+1:7875
+[18:37:45.075]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:45.436] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 5748, poses 5748
+[18:37:45.437] XRPIC: game pictures copied 10361 (skipped, no scene 2982; device resets 2), sent to the headset 4445, frames with the picture 5746 (1280x720)
+[18:37:46.436] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 5820, poses 5820
+[18:37:47.436] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 5892, poses 5892
+[18:37:48.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 +0.000 -0.000 m | frames 5964, poses 5964
+[18:37:49.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6036, poses 6036
+[18:37:50.076] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222915 c6+2:53375 c6+1:7875
+[18:37:50.076]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:50.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6108, poses 6108
+[18:37:50.439] XRPIC: game pictures copied 11235 (skipped, no scene 2982; device resets 2), sent to the headset 4805, frames with the picture 6106 (1280x720)
+[18:37:51.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6180, poses 6180
+[18:37:52.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 6252, poses 6252
+[18:37:53.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.000 m | frames 6324, poses 6324
+[18:37:54.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 6396, poses 6396
+[18:37:55.071] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222660 c6+2:53314 c6+1:7866
+[18:37:55.071]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:37:55.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 6468, poses 6468
+[18:37:55.438] XRPIC: game pictures copied 12110 (skipped, no scene 2982; device resets 2), sent to the headset 5164, frames with the picture 6466 (1280x720)
+[18:37:56.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6540, poses 6540
+[18:37:57.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6612, poses 6612
+[18:37:58.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6684, poses 6684
+[18:37:59.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 6756, poses 6756
+[18:38:00.072] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222915 c6+2:53375 c6+1:7875
+[18:38:00.072]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:38:00.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 +0.001 m | frames 6828, poses 6828
+[18:38:00.439] XRPIC: game pictures copied 12985 (skipped, no scene 2982; device resets 2), sent to the headset 5523, frames with the picture 6826 (1280x720)
+[18:38:01.435] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 6900, poses 6900
+[18:38:02.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 6972, poses 6972
+[18:38:03.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 7044, poses 7044
+[18:38:04.437] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7116, poses 7116
+[18:38:05.073] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222405 c6+2:53253 c6+1:7857
+[18:38:05.073]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:38:05.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7188, poses 7188
+[18:38:05.439] XRPIC: game pictures copied 13858 (skipped, no scene 2982; device resets 2), sent to the headset 5883, frames with the picture 7186 (1280x720)
+[18:38:06.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7260, poses 7260
+[18:38:07.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 7332, poses 7332
+[18:38:08.121] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:08.201] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:08.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7404, poses 7404
+[18:38:08.852] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:08.933] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:09.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7476, poses 7476
+[18:38:09.584] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:09.668] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:10.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:222907 c6+2:53368 c6+1:7875
+[18:38:10.074]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:38:10.317] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:10.402] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:10.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 7548, poses 7548
+[18:38:10.439] XRPIC: game pictures copied 14733 (skipped, no scene 2982; device resets 2), sent to the headset 6243, frames with the picture 7546 (1280x720)
+[18:38:11.144] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:38:11.338] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:11.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 +0.000 m | frames 7620, poses 7620
+[18:38:12.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.001 -0.000 m | frames 7692, poses 7692
+[18:38:12.995] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:13.075] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:13.438] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.001 -0.000 -0.000 m | frames 7764, poses 7764
+[18:38:13.928] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:38:14.122] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:14.439] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 7836, poses 7836
+[18:38:15.074] VS upload ranges in the last 5000 ms (start+count:n): c0+5:209855 c6+2:68563 c6+1:8021
+[18:38:15.074]     distinct-signature table: 24/24 slots used, 647076 dropped  <-- SATURATED: new projections are being LOST. Read the LIVE line above, not the one-shot announcements.
+[18:38:15.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.001 m | frames 7908, poses 7908
+[18:38:15.441] XRPIC: game pictures copied 15608 (skipped, no scene 2982; device resets 2), sent to the headset 6603, frames with the picture 7906 (1280x720)
+[18:38:15.779] PAD: Quest 0x80 -> pad 0x0002 (menu, paused or loading)
+[18:38:15.853] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)
+[18:38:16.440] XR: head forward (-0.000 0.006 1.000) in camera axes, offset -0.000 -0.000 -0.000 m | frames 7980, poses 7980
+[18:38:16.608] PAD: Quest 0x01 -> pad 0x1000 (menu, paused or loading)
+[18:38:16.717] PAD: Quest 0x00 -> pad 0x0000 (menu, paused or loading)

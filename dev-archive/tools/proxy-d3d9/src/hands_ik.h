@@ -14,11 +14,8 @@ typedef struct {
     int use_rot;      /* 1 = the wrist takes wrist's rotation; 0 = it rides along with the forearm           */
 } HandGoal;
 
-/* Set by hands.c; NULL = not used. note_skin: some body is being skinned. rebase: Alex is being skinned now; move the goals from
- * where he stood when the camera was made to where he stands now (thread-safe, called on the engine's skin threads). */
+/* Set by hands.c; NULL = not used: some body is being skinned (called on the engine's skin threads). */
 extern void (*g_hands_note_skin)(void);
-extern void (*g_hands_rebase)(HandGoal g[2]);
-void hands_rebase_goals(HandGoal g[2], const Mat4 *was, const Mat4 *inv_now);   /* hands.c, apart for the test */
 
 #define HANDS_SHORT_M 0.02f    /* a hand further than this from its controller counts as "stopped short" */
 typedef struct { long n, n_short; float miss, lo[3], hi[3]; } HandReach;

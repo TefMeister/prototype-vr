@@ -21,8 +21,6 @@
 #include "fp_anchor.h"
 #include "headpose.h"
 #include "xr_pad.h"
-#include <math.h>
-#include <stdio.h>
 
 void log_msg(const char *fmt, ...);     /* proxy.c */
 
@@ -32,14 +30,11 @@ void log_msg(const char *fmt, ...);     /* proxy.c */
 #define HANDS_BACK_M       0.08f  /* grip point -> wrist joint, along the fingers (his finger bases sit 0.095 m out) */
 #define HANDS_PALM_M       0.02f  /* grip point -> wrist joint, towards the back of the hand (the grip is in the fist) */
 
-#define HANDS_STEADY_MAX_M 2.0f   /* he moved further than this between the camera and his skins: not corrected     */
-
 int g_hands_on;
 float g_hands_goal[2][3];   /* the last wrist goals, Alex's model space (for the connector) */
 int g_hands_valid[2];
 int g_hands_twist = 1;               /* 1 = the hand turns with the controller, 0 = it rides with the forearm (b007) */
 float g_hands_back = HANDS_BACK_M, g_hands_palm = HANDS_PALM_M;   /* live through the connector */
-int g_hands_steady = 1;              /* see rebase() */
 LONG g_hands_cam_tid;                /* the camera hook's thread, beside hands_ik.c's skin-hook thread */
 
 static int switch_there(void) {
@@ -72,61 +67,8 @@ static void xform_dir(const float d[3], const float M[16], float out[3]) {
     for (int c = 0; c < 3; c++) out[c] = d[0] * M[c] + d[1] * M[4 + c] + d[2] * M[8 + c];
 }
 
-/* The eye is placed from Alex's transform when the scene camera runs, the goals are made against that same transform, and he is
- * drawn from the transform he has when his skins are made. Seen 2026-12-24 (b020): sprinting, the hands jump nearer and farther
- * and drop out of the picture for a frame, while the goals stand still within 1 cm. If he moved in between, the goals are put back
- * where the eye expects them: wrist (his space then) -> world -> his space now. g_hands_steady 0 = as before.
- * MEASURED the same day (b021, two sprints and a walk): he never moves in between (0.000 m in 5,000 skins), so this corrects
- * nothing and is NOT the cause of the jumping hands. Kept for its readout, hands.lag, until the cause is known (PRO-019). */
-static SRWLOCK g_cam_lock = SRWLOCK_INIT;
-static Mat4 g_cam_T;                 /* Alex's transform the goals were made against */
-static int g_cam_T_ok;
-static volatile float g_lag, g_lag_max;
-static volatile LONG g_lag_n, g_lag_moved;
-
-static void rebase(HandGoal g[2]) {
-    void *go = fp_player_object();
-    const float *N = go ? fp_object_transform(go) : NULL;
-    Mat4 now, inv, was;
-    if (!N) return;
-    memcpy(&now, N, sizeof now);
-    AcquireSRWLockShared(&g_cam_lock);
-    was = g_cam_T;
-    const int ok = g_cam_T_ok;
-    ReleaseSRWLockShared(&g_cam_lock);
-    if (!ok) return;
-    float d2 = 0.0f;
-    for (int c = 0; c < 3; c++) d2 += (now.m[3][c] - was.m[3][c]) * (now.m[3][c] - was.m[3][c]);
-    const float lag = sqrtf(d2);
-    g_lag = lag;
-    if (lag > g_lag_max) g_lag_max = lag;
-    InterlockedIncrement(&g_lag_n);
-    if (!memcmp(&now, &was, sizeof now)) return;
-    InterlockedIncrement(&g_lag_moved);
-    if (!g_hands_steady || !(lag < HANDS_STEADY_MAX_M)) return;      /* further = a load or a teleport, not a step */
-    hands_rigid_inverse(&inv, &now);
-    hands_rebase_goals(g, &was, &inv);
-}
-void hands_rebase_goals(HandGoal g[2], const Mat4 *was, const Mat4 *inv_now) {
-    for (int h = 0; h < 2; h++) {
-        if (!g[h].valid) continue;
-        for (int r = 0; r < 4; r++) {
-            float w[3], m[3];
-            if (r < 3) { xform_dir(g[h].wrist.m[r], &was->m[0][0], w); xform_dir(w, &inv_now->m[0][0], m); }
-            else { xform_point(g[h].wrist.m[r], &was->m[0][0], w); xform_point(w, &inv_now->m[0][0], m); }
-            memcpy(g[h].wrist.m[r], m, sizeof m);
-        }
-    }
-}
-void hands_describe_lag(char *out, size_t room) {
-    _snprintf(out, room, "%.3f max %.3f m, moved in %ld of %ld skins since last asked", g_lag, g_lag_max,
-              InterlockedExchange(&g_lag_moved, 0), InterlockedExchange(&g_lag_n, 0));
-    g_lag_max = 0.0f;
-}
-
 void hands_frame(const float C[16]) {
     g_hands_note_skin = xrpad_note_body;
-    g_hands_rebase = rebase;
     static int was_set;
     g_hands_cam_tid = (LONG)GetCurrentThreadId();
     poll_switch();
@@ -134,15 +76,11 @@ void hands_frame(const float C[16]) {
     int v[2] = { 0, 0 };
     void *go = NULL, *pose = NULL;
     const float *T = NULL;
-    if (g_fp_on && (go = fp_player_object()) && (T = fp_object_transform(go)) && (pose = fp_player_pose(go))) {
+    if (g_fp_on && (go = fp_player_object()) && (T = firstperson_alex(go, NULL)) && (pose = fp_player_pose(go))) {
         if (!(g_hands_on && xrh_latest(hp, v))) v[0] = v[1] = 0;   /* no arm goals: the head hide still needs his pose */
         Mat4 Tm, invT;
         memcpy(&Tm, T, sizeof Tm);
         hands_rigid_inverse(&invT, &Tm);
-        AcquireSRWLockExclusive(&g_cam_lock);
-        g_cam_T = Tm;
-        g_cam_T_ok = 1;
-        ReleaseSRWLockExclusive(&g_cam_lock);
         const float *iT = &invT.m[0][0];
         float eye[3];
         firstperson_eye_cam(eye);

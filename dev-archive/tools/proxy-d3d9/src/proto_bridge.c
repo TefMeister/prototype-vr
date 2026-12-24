@@ -85,7 +85,7 @@ static void get_hands(char *out, size_t room, void *ctx) {
         _snprintf(out + n, room - n, " %p/%ld", g_hands_seen_pose[i], g_hands_seen_joints[i]);
     }
 }
-static void get_hands_lag(char *out, size_t room, void *ctx) { (void)ctx; hands_describe_lag(out, room); }
+static void get_sync(char *out, size_t room, void *ctx) { (void)ctx; firstperson_describe_sync(out, room); }
 static void get_hands_reach(char *out, size_t room, void *ctx) {
     (void)ctx;
     HandReach r = g_hands_reach;
@@ -207,9 +207,9 @@ void proto_bridge_install(void *device, HWND wnd) {
     bridge_var_fn("alex", get_alex, NULL, NULL, "Alex's world position and forward (the reader's chain), and his eye joints");
     bridge_var("fp.hidehead", BRIDGE_I32, &g_hide_head, 1, "hide Alex's own head in first person: 0 off, 1 head, 2 head and neck");
     bridge_var("hands.twist", BRIDGE_I32, &g_hands_twist, 1, "1 = the hand turns with the controller, 0 = it rides with the forearm");
-    bridge_var("hands.steady", BRIDGE_I32, &g_hands_steady, 1, "1 = the hands stay with the eye when Alex moved between the camera and his skins");
     bridge_var_fn("hands.reach", get_hands_reach, NULL, NULL, "hands that stopped short of the controllers (arm too short) since last asked, and where the shoulders were");
-    bridge_var_fn("hands.lag", get_hands_lag, NULL, NULL, "how far Alex moved between the camera and his skins, metres (max since last asked)");
+    bridge_var("fp.delay", BRIDGE_I32, &g_fp_delay, 1, "the eye takes Alex's place of this many pictures ago: 1 = where his body is drawn, 0 = as before b023");
+    bridge_var_fn("fp.sync", get_sync, NULL, NULL, "in how many pictures Alex and the game camera moved together, or one without the other");
     bridge_var("hands.back", BRIDGE_F32, &g_hands_back, 1, "grip point -> wrist joint, metres back along the fingers");
     bridge_var("hands.palm", BRIDGE_F32, &g_hands_palm, 1, "grip point -> wrist joint, metres towards the back of the hand");
     bridge_var("xr.scale", BRIDGE_F32, &g_xr_scale, 1, "world scale: head and hand movement divided by it (1 one to one, 1.5 the world feels bigger)");
